@@ -6,7 +6,9 @@
 
 [![English](https://img.shields.io/badge/Language-English-4B5563?style=for-the-badge)](README.md)
 [![Deutsch](https://img.shields.io/badge/Sprache-Deutsch-4B5563?style=for-the-badge)](README_DE.md)
+[![Polski](https://img.shields.io/badge/Język-Polski-4B5563?style=for-the-badge)](README_PL.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-2563EB?style=for-the-badge)](README_RU.md)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-16A34A?style=for-the-badge)](LICENSE.md)
 
 </div>
 
@@ -60,8 +62,8 @@
   - Поддержка `PerMonitorV2` HiDPI и шрифт `Segoe UI Variable` для чёткого отображения на экранах с высоким разрешением.
   - Асинхронная загрузка и сохранение с индикатором прогресса и отменой, фоновый поиск с задержкой 250 мс и виртуализация строк `DataGrid`.
 - **Мультиязычность и кодировки**
-  - Полная локализация интерфейса на **английском**, **немецком** и **русском** языках.
-  - Выбор кодировки сохранений: **Windows-1252** (западноевропейская / DE / EN), **Windows-1250** (центральноевропейская / PL) и **Windows-1251** (кириллица / RU).
+  - Полная локализация интерфейса на **английском**, **немецком**, **польском** и **русском** языках.
+  - Выбор кодировки сохранений и скриптов: **Windows-1252** (западноевропейская / DE / EN), **Windows-1250** (центральноевропейская / PL) и **Windows-1251** (кириллица / RU).
 
 ---
 
@@ -77,22 +79,25 @@ dotnet build GothicSaveEditor.sln
 dotnet test GothicSaveEditor.sln
 
 # Запуск приложения
-dotnet run --project GothicSaveEditor.csproj
+dotnet run --project src/GSE.Desktop/GSE.Desktop.csproj
 ```
 
 ---
 
 ## Структура проекта
 
-- `GothicSaveEditor` — настольное приложение WPF (`net10.0-windows`, `CommunityToolkit.Mvvm`, `MaterialDesignThemes` 5.x, `NLog` 5.x)
-- `GothicSaveEditor.Core` — платформонезависимая библиотека ядра (`BinSafeReader`, `SaveDatWriter`, `BackupService`, `VariablesComparer`, `EncodingHelper`)
-- `GothicSaveEditor.Tests` — набор тестов xUnit (сравнение со снимком, roundtrip SHA-256, фаззинг, ротация бэкапов, тесты кодировок)
+- `src/GSE.Desktop` — настольное приложение WPF (`net10.0-windows`, `AssemblyName=GothicSaveEditor`, `CommunityToolkit.Mvvm`, `MaterialDesignThemes` 5.2.1, `NLog` 5.4.0)
+- `src/GSE.Core` — платформонезависимая библиотека ядра (`EncodingHelper`, `NaturalStringComparer`, `VdfReader`, `GitHubUpdateService`, `IGseEventBus`, `ISaveVariableStateProvider`)
+- `src/GSE.SaveGame` — парсер ZenGin `BIN_SAFE`, атомарный writer и движок сравнения/отката (`BinSafeReader`, `SaveDatWriter`, `BackupService`, `SaveDiffEngine`, `SaveRevertService`)
+- `src/GSE.Daedalus` — парсер `.d`-скриптов Daedalus, декомпилятор `GOTHIC.DAT`/`.MOD`/`.VDF`, построитель графа, мгновенный поиск (`DaedalusSearchIndex`), бэктрекинг переменных (`DaedalusVariableReferenceIndex`), живой предпросмотр кода (`DaedalusCodePreviewService`) и экспортёр `.d` + `Gothic.src` (`DaedalusScriptExporter`)
+- `tests/GSE.Tests` — набор тестов xUnit (94 теста: сравнение со снимком, roundtrip SHA-256, фаззинг, ротация бэкапов, кодировки, Save Diff/Revert, декомпилятор/поиск/бэктрекинг/предпросмотр/экспорт Daedalus, паритет локализации, изоляция архитектуры)
 
 ---
 
-## Благодарности
+## Лицензия и благодарности
 
-Проект основан на оригинальном форке **GothicSaveEditor** от **Flycrafting** (оригинальный автор — **RightMAN**).
+- **Лицензия:** **GothicSaveEditor Redux** (v1.0.0+) распространяется под лицензией **GNU General Public License v3.0 (GNU GPLv3)** — см. [`LICENSE.md`](LICENSE.md).
+- **Благодарности:** Основано на оригинальном форке **GothicSaveEditor** от **Flycrafting** (2019, лицензия MIT; автор оригинала — **RightMAN**).
 
 ## Разработка и прозрачность
 

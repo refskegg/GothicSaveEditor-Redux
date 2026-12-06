@@ -6,7 +6,9 @@
 
 [![English](https://img.shields.io/badge/Language-English-2563EB?style=for-the-badge)](README.md)
 [![Deutsch](https://img.shields.io/badge/Sprache-Deutsch-4B5563?style=for-the-badge)](README_DE.md)
+[![Polski](https://img.shields.io/badge/Język-Polski-4B5563?style=for-the-badge)](README_PL.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-4B5563?style=for-the-badge)](README_RU.md)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-16A34A?style=for-the-badge)](LICENSE.md)
 
 </div>
 
@@ -60,8 +62,8 @@ For many years, the classic GothicSaveEditor has been an indispensable tool for 
   - `PerMonitorV2` HiDPI awareness and `Segoe UI Variable` typography for crisp rendering on high-resolution displays.
   - Asynchronous loading/saving with progress bar & cancellation, 250 ms debounced background search, and `DataGrid` row recycling.
 - **Multilingual UI & Encodings**
-  - Full interface localization in **English**, **German**, and **Russian**.
-  - Selectable savegame codepages: **Windows-1252** (Western / DE / EN), **Windows-1250** (Central European / PL), and **Windows-1251** (Cyrillic / RU).
+  - Full interface localization in **English**, **German**, **Polish**, and **Russian**.
+  - Selectable savegame & script codepages: **Windows-1252** (Western / DE / EN), **Windows-1250** (Central European / PL), and **Windows-1251** (Cyrillic / RU).
 
 ---
 
@@ -77,22 +79,25 @@ dotnet build GothicSaveEditor.sln
 dotnet test GothicSaveEditor.sln
 
 # Launch the application
-dotnet run --project GothicSaveEditor.csproj
+dotnet run --project src/GSE.Desktop/GSE.Desktop.csproj
 ```
 
 ---
 
 ## Project Structure
 
-- `GothicSaveEditor` — WPF desktop application (`net10.0-windows`, `CommunityToolkit.Mvvm`, `MaterialDesignThemes` 5.x, `NLog` 5.x)
-- `GothicSaveEditor.Core` — Platform-independent core library (`BinSafeReader`, `SaveDatWriter`, `BackupService`, `VariablesComparer`, `EncodingHelper`)
-- `GothicSaveEditor.Tests` — xUnit test suite (legacy snapshot comparison, SHA-256 roundtrip, fuzzing, backup rotation, encoding tests)
+- `src/GSE.Desktop` — WPF desktop application (`net10.0-windows`, `AssemblyName=GothicSaveEditor`, `CommunityToolkit.Mvvm`, `MaterialDesignThemes` 5.2.1, `NLog` 5.4.0)
+- `src/GSE.Core` — Platform-independent core library (`EncodingHelper`, `NaturalStringComparer`, `VdfReader`, `GitHubUpdateService`, `IGseEventBus`, `ISaveVariableStateProvider`)
+- `src/GSE.SaveGame` — ZenGin `BIN_SAFE` parser, atomic writer & diff/revert engine (`BinSafeReader`, `SaveDatWriter`, `BackupService`, `SaveDiffEngine`, `SaveRevertService`)
+- `src/GSE.Daedalus` — Daedalus `.d` parser, `GOTHIC.DAT`/`.MOD`/`.VDF` decompiler, graph builder, instant search (`DaedalusSearchIndex`), variable backtracking (`DaedalusVariableReferenceIndex`), live code preview (`DaedalusCodePreviewService`), and `.d` + `Gothic.src` exporter (`DaedalusScriptExporter`)
+- `tests/GSE.Tests` — xUnit test suite (94 tests: snapshot comparison, SHA-256 roundtrip, fuzzing, backup rotation, encoding, Save Diff/Revert, Daedalus decompiler/search/backtracking/preview/exporter, localization parity, architecture isolation)
 
 ---
 
-## Credits
+## License & Credits
 
-Based on the original **GothicSaveEditor** fork by **Flycrafting** (originally created by **RightMAN**).
+- **License:** **GothicSaveEditor Redux** (v1.0.0+) is licensed under the **GNU General Public License v3.0 (GNU GPLv3)** — see [`LICENSE.md`](LICENSE.md).
+- **Credits:** Based on the original **GothicSaveEditor** fork by **Flycrafting** (2019, MIT License; originally created by **RightMAN**).
 
 ## Development & Transparency
 
