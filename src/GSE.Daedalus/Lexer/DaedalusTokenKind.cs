@@ -1,0 +1,37 @@
+namespace GSE.Daedalus.Lexer;
+
+public enum DaedalusTokenKind
+{
+    Identifier,
+    IntLiteral,
+    FloatLiteral,
+    StringLiteral,
+    EqualEqual,
+    NotEqual,
+    LessEqual,
+    GreaterEqual,
+    AndAnd,
+    OrOr,
+    PlusEqual,
+    MinusEqual,
+    Assign,
+    Less,
+    Greater,
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    Bang,
+    Ampersand,
+    Pipe,
+    OpenParen,
+    CloseParen,
+    OpenBrace,
+    CloseBrace,
+    OpenBracket,
+    CloseBracket,
+    Semicolon,
+    Comma,
+    Dot,
+    EndOfFile
+}

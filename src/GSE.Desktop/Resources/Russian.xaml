@@ -1,0 +1,286 @@
+<ResourceDictionary 
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Main window & Navigation -->
+    <system:String x:Key="GSETitle">GothicSaveEditor Redux</system:String>
+    <system:String x:Key="NavSaveEditor">Редактор</system:String>
+    <system:String x:Key="NavSaveDiff">Сравнение</system:String>
+    <system:String x:Key="NavDaedalusVisualizer">Daedalus Граф</system:String>
+
+    <system:String x:Key="ToolbarOpen">Открыть</system:String>
+    <system:String x:Key="ToolbarSave">Сохранить</system:String>
+    <system:String x:Key="ToolbarSaveAs">Сохранить как</system:String>
+    <system:String x:Key="ToolbarBackup">Бэкап</system:String>
+    <system:String x:Key="ToolbarExport">Экспорт</system:String>
+    <system:String x:Key="ToolbarClose">Закрыть</system:String>
+    <system:String x:Key="ToolbarSettings">Настройки</system:String>
+    <system:String x:Key="ToolbarAbout">О программе</system:String>
+
+    <system:String x:Key="Ready">Готово — откройте файл SAVEDAT.SAV</system:String>
+    <system:String x:Key="UnsavedChangesFormat">Несохранённых изменений: {0}</system:String>
+    <system:String x:Key="VariablesCountFormat">Переменные: {0}</system:String>
+
+    <system:String x:Key="SettingsSectionGame">Папка с игрой</system:String>
+    <system:String x:Key="SettingsSectionLocalization">Язык и кодировка</system:String>
+    <system:String x:Key="SettingsSectionAppearance">Оформление и система</system:String>
+    <system:String x:Key="SettingsSectionBackups">Автоматические бэкапы</system:String>
+
+    <system:String x:Key="AboutTitle">О программе GothicSaveEditor Redux</system:String>
+    <system:String x:Key="AboutDescription">Современный редактор сохранений, анализатор различий и визуализатор скриптов Daedalus для Gothic 1, Gothic 2 и крупных модов (.NET 10).</system:String>
+    <system:String x:Key="AboutFeatures">• Структурный парсер BinSafe и атомарное сохранение с проверкой SHA-256&#x0a;• Быстрое сравнение сохранений (Save Diff) с фильтрами шума и откатом в 1 клик&#x0a;• Интерактивный визуализатор Daedalus (GOTHIC.DAT/.MOD/.VDF или .d) с мгновенным поиском, живым предпросмотром кода, бэктрекингом и экспортом .d&#x0a;• Автоматические резервные копии с ротацией, проверка обновлений GitHub и локализация DE/EN/PL/RU</system:String>
+    <system:String x:Key="AboutCredits">Основано на оригинальном форке GothicSaveEditor от Flycrafting (автор оригинала — RightMAN).</system:String>
+    <system:String x:Key="AboutClose">Закрыть</system:String>
+
+    <system:String x:Key="Savegame">Файл</system:String>
+    <system:String x:Key="Open">Открыть (Ctrl+A)</system:String>
+    <system:String x:Key="Save">Сохранить (Ctrl+S)</system:String>
+    <system:String x:Key="SaveAs">Сохранить как (Ctrl+Shift+S)</system:String>
+    <system:String x:Key="MakeBackup">Создать копию (Ctrl+B)</system:String>
+    <system:String x:Key="Close">Закрыть (Ctrl+X)</system:String>
+
+    <system:String x:Key="Tools">Инструменты</system:String>
+    <system:String x:Key="ApplyScript">Применить скрипт</system:String>
+    <system:String x:Key="ExportVariables">Экспортировать переменные</system:String>
+
+    <system:String x:Key="Settings">Настройки</system:String>
+    <system:String x:Key="About">О Программе (Github)</system:String>
+
+    <system:String x:Key="Variable">Переменная</system:String>
+    <system:String x:Key="Value">Значение</system:String>
+    <system:String x:Key="Search">Поиск переменных...</system:String>
+    <system:String x:Key="Cancel">Отмена</system:String>
+
+    <system:String x:Key="FilterCategoryAll">Все категории</system:String>
+    <system:String x:Key="FilterCategoryQuests">Квесты (MIS_)</system:String>
+    <system:String x:Key="FilterCategoryDialogs">Диалоги (DIA_)</system:String>
+    <system:String x:Key="FilterCategoryDefeated">Побеждённые враги (_ISDEAD)</system:String>
+    <system:String x:Key="FilterCategoryModified">Только изменённые</system:String>
+
+    <system:String x:Key="FilterValueAll">Все значения</system:String>
+    <system:String x:Key="FilterValueZero">Значение = 0</system:String>
+    <system:String x:Key="FilterValueOne">Значение = 1</system:String>
+    <system:String x:Key="FilterValueGreaterThanZero">Значение &gt; 0</system:String>
+
+    <system:String x:Key="ContextInspectInDaedalus">Открыть в Daedalus Visualizer</system:String>
+    <system:String x:Key="ContextCopyVariableName">Копировать имя переменной</system:String>
+    <system:String x:Key="ContextRevertVariable">Сбросить к исходному значению</system:String>
+
+    <!-- Settings window -->
+    <system:String x:Key="SettingsWindow">Настройки</system:String>
+    <system:String x:Key="GothicPath">Путь к папке с Готикой</system:String>
+    <system:String x:Key="SettingsScriptsPathLabel">Папка скриптов Daedalus по умолчанию (.d)</system:String>
+    <system:String x:Key="Language">Язык</system:String>
+    <system:String x:Key="Encoding">Кодировка сохранения</system:String>
+    <system:String x:Key="Encoding1252">Windows-1252 (Западноевропейская / DE / EN)</system:String>
+    <system:String x:Key="Encoding1250">Windows-1250 (Центральноевропейская / PL)</system:String>
+    <system:String x:Key="Encoding1251">Windows-1251 (Кириллица / Русский)</system:String>
+    <system:String x:Key="DarkMode">Тёмная тема</system:String>
+    <system:String x:Key="AssociateSavFiles">Ассоциировать файлы .SAV с GothicSaveEditor</system:String>
+    <system:String x:Key="KeepBackups">Хранить резервные копии сохранений</system:String>
+    <system:String x:Key="OpenBackupsFolder">Открыть папку с резервными копиями</system:String>
+    <system:String x:Key="DeleteBackups">Удалить все резервные копии</system:String>
+
+    <system:String x:Key="AgreeBackupsDeleting">Вы уверены, что хотите удалить ВСЕ резервные копии?</system:String>
+    <system:String x:Key="CouldNotDeleteBackups">Не удалось удалить одну или несколько резервных копий, убедитесь, что у вас есть необходимые права.</system:String>
+
+    <!-- Save Diff -->
+    <system:String x:Key="DiffSaveAPathLabel">Сохранение A (Эталон / Старое)</system:String>
+    <system:String x:Key="DiffSaveBPathLabel">Сохранение B (Цель / Новое)</system:String>
+    <system:String x:Key="DiffUseActiveSave">Взять активное</system:String>
+    <system:String x:Key="DiffBrowse">Обзор...</system:String>
+    <system:String x:Key="DiffSwapAB">Поменять A ↔ B</system:String>
+    <system:String x:Key="DiffCompare">Сравнить</system:String>
+    <system:String x:Key="DiffExport">Экспорт Diff</system:String>
+    <system:String x:Key="DiffFilterCategoryAll">Все категории</system:String>
+    <system:String x:Key="DiffFilterCategoryQuest">Квесты (MIS_)</system:String>
+    <system:String x:Key="DiffFilterCategoryDialog">Диалоги (DIA_)</system:String>
+    <system:String x:Key="DiffFilterCategoryDefeated">Побеждённые (_ISDEAD)</system:String>
+    <system:String x:Key="DiffFilterCategoryAiVar">AI-переменные / Массивы</system:String>
+    <system:String x:Key="DiffFilterKindAll">Все изменения</system:String>
+    <system:String x:Key="DiffFilterKindModified">Изменено</system:String>
+    <system:String x:Key="DiffFilterKindAdded">Добавлено (только B)</system:String>
+    <system:String x:Key="DiffFilterKindRemoved">Удалено (только A)</system:String>
+    <system:String x:Key="DiffIgnoreDefaultNoise">Скрыть стандартный шум</system:String>
+    <system:String x:Key="DiffGroupArrays">Группировать массивы (aivar)</system:String>
+    <system:String x:Key="DiffEditCustomRegex">Фильтры Regex</system:String>
+    <system:String x:Key="DiffCustomRegexHint">По одному шаблону Regex на строку для исключения переменных...</system:String>
+    <system:String x:Key="DiffCustomRegexInvalid">Неверный шаблон Regex:</system:String>
+    <system:String x:Key="DiffColKind">Тип</system:String>
+    <system:String x:Key="DiffColVariable">Переменная</system:String>
+    <system:String x:Key="DiffColValueA">Значение A</system:String>
+    <system:String x:Key="DiffColValueB">Значение B</system:String>
+    <system:String x:Key="DiffColDelta">Дельта</system:String>
+    <system:String x:Key="DiffColActions">Действия</system:String>
+    <system:String x:Key="DiffKindModified">Изм.</system:String>
+    <system:String x:Key="DiffKindAdded">Нов.</system:String>
+    <system:String x:Key="DiffKindRemoved">Удал.</system:String>
+    <system:String x:Key="DiffRevertOne">Откатить к значению A</system:String>
+    <system:String x:Key="DiffOpenInEditor">Показать в редакторе</system:String>
+    <system:String x:Key="DiffInspectInDaedalus">Открыть в Daedalus Visualizer</system:String>
+    <system:String x:Key="DiffCopyName">Копировать имя переменной</system:String>
+    <system:String x:Key="DiffRevertSelected">Откатить выбранные к значению A</system:String>
+    <system:String x:Key="DiffRevertArrayGroup">Откатить весь массив</system:String>
+    <system:String x:Key="DiffSummaryFormat">Изменений: {0} (скрыто шума: {1})</system:String>
+    <system:String x:Key="DiffReadyHint">Выберите сохранения A и B для сравнения</system:String>
+    <system:String x:Key="DiffComparing">Сравнение сохранений...</system:String>
+    <system:String x:Key="DiffRevertPromptTitle">Подтверждение отката</system:String>
+    <system:String x:Key="DiffRevertInMemoryPrompt">Применить откат {0} переменных в открытом редакторе (в памяти)?</system:String>
+    <system:String x:Key="DiffRevertToDiskPrompt">Записать откат {0} переменных напрямую в файл B на диске? (Будет создана резервная копия)</system:String>
+    <system:String x:Key="DiffRevertSuccessFormat">Успешно откачено переменных: {0}.</system:String>
+    <system:String x:Key="DiffExportSuccess">Отчёт сравнения экспортирован.</system:String>
+
+    <!-- Daedalus Visualizer -->
+    <system:String x:Key="DaedalusLoadScripts">Загрузить папку скриптов .d</system:String>
+    <system:String x:Key="DaedalusNoFolderLoaded">Папка скриптов не загружена</system:String>
+    <system:String x:Key="DaedalusLiveOverlay">Live-данные сохранения</system:String>
+    <system:String x:Key="DaedalusZoomOut">Отдалить</system:String>
+    <system:String x:Key="DaedalusZoomReset">100%</system:String>
+    <system:String x:Key="DaedalusZoomFit">Вместить</system:String>
+    <system:String x:Key="DaedalusZoomIn">Приблизить</system:String>
+    <system:String x:Key="DaedalusDepthLabel">Глубина:</system:String>
+    <system:String x:Key="DaedalusExplorerSearchHint">Поиск символов...</system:String>
+    <system:String x:Key="DaedalusCatQuests">Квесты (MIS_)</system:String>
+    <system:String x:Key="DaedalusCatNpcs">NPC</system:String>
+    <system:String x:Key="DaedalusCatDialogs">Диалоги (C_INFO)</system:String>
+    <system:String x:Key="DaedalusCatLogTopics">Темы дневника</system:String>
+    <system:String x:Key="DaedalusCatItems">Предметы</system:String>
+    <system:String x:Key="DaedalusEmptyTitle">Визуализатор скриптов и квестов Daedalus</system:String>
+    <system:String x:Key="DaedalusEmptyHint">Откройте файл GOTHIC.DAT, архив .MOD/.VDF или папку со скриптами .d для анализа квестов, диалогов, NPC и состояния сохранения.</system:String>
+    <system:String x:Key="DaedalusLegendTitle">Легенда</system:String>
+    <system:String x:Key="DaedalusInspectorTitle">Инспектор узла</system:String>
+    <system:String x:Key="DaedalusInspectorNoSelection">Выберите узел на графе или в списке слева для просмотра деталей.</system:String>
+    <system:String x:Key="DaedalusInspectorLocation">Расположение в коде</system:String>
+    <system:String x:Key="DaedalusInspectorLiveSave">Значение в сохранении</system:String>
+    <system:String x:Key="DaedalusInspectorOpenInEditor">Открыть в редакторе</system:String>
+    <system:String x:Key="DaedalusInspectorApplyValue">Применить</system:String>
+    <system:String x:Key="DaedalusInspectorNpc">NPC и свойства</system:String>
+    <system:String x:Key="DaedalusInspectorConditions">Условия (Чтение)</system:String>
+    <system:String x:Key="DaedalusInspectorEffects">Эффекты (Запись и вызовы)</system:String>
+    <system:String x:Key="DaedalusInspectorLogEntries">Записи в дневнике</system:String>
+    <system:String x:Key="DaedalusInspectorSourceCode">Фрагмент исходного кода</system:String>
+    <system:String x:Key="DaedalusParsing">Анализ .d скриптов...</system:String>
+    <system:String x:Key="DaedalusStatsFormat">Файлов: {0} | Квестов: {1} | Диалогов: {2} | NPC: {3}</system:String>
+    <system:String x:Key="DaedalusDiagnosticsFormat">Предупреждений: {0}</system:String>
+    <system:String x:Key="DaedalusPendingInspectHint">Загрузите GOTHIC.DAT, архив .MOD/.VDF или папку скриптов .d для просмотра «{0}».</system:String>
+    <system:String x:Key="DaedalusSymbolNotFoundFormat">Символ «{0}» не найден в загруженных скриптах.</system:String>
+    <system:String x:Key="DaedalusOpenDatOrMod">Открыть GOTHIC.DAT / .MOD</system:String>
+    <system:String x:Key="DaedalusOpenFolderShort">Папка .d</system:String>
+    <system:String x:Key="DaedalusDecompiling">Декомпиляция GOTHIC.DAT...</system:String>
+    <system:String x:Key="DaedalusNoGothicDatInArchive">В выбранном архиве файл GOTHIC.DAT не найден.</system:String>
+    <system:String x:Key="DaedalusLiveStatusCompleted">Выполнено</system:String>
+    <system:String x:Key="DaedalusLiveStatusRunning">Активно</system:String>
+    <system:String x:Key="DaedalusLiveStatusAvailable">Доступен</system:String>
+    <system:String x:Key="DaedalusLiveStatusFailed">Провалено</system:String>
+    <system:String x:Key="DaedalusLiveStatusLocked">Заблокировано</system:String>
+    <system:String x:Key="DaedalusLiveStatusSpoken">Пройден</system:String>
+    <system:String x:Key="DaedalusLiveLegendTitle">Статус:</system:String>
+
+    <!-- Проверка обновлений GitHub -->
+    <system:String x:Key="UpdateSectionTitle">Обновления программы</system:String>
+    <system:String x:Key="UpdateStatusNotChecked">Ещё не проверено</system:String>
+    <system:String x:Key="UpdateStatusChecking">Проверка обновлений...</system:String>
+    <system:String x:Key="UpdateStatusUpToDate">Актуальная версия ({0})</system:String>
+    <system:String x:Key="UpdateStatusAvailable">Доступно обновление: v{0}</system:String>
+    <system:String x:Key="UpdateStatusOffline">Офлайн / Недоступно</system:String>
+    <system:String x:Key="UpdateCheckNowButton">Проверить обновления</system:String>
+    <system:String x:Key="UpdateOpenReleaseButton">Открыть релиз на GitHub</system:String>
+    <system:String x:Key="UpdateAvailableTooltipFormat">О программе GothicSaveEditor Redux — Доступно обновление: v{0}</system:String>
+
+    <!-- Message boxes -->
+    <system:String x:Key="Warning">Предупреждение</system:String>
+    <system:String x:Key="UnexpectedError">Произошла непредвиденная ошибка:</system:String>
+
+    <system:String x:Key="UnableToSaveSettings">Не удалось применить настройки! Убедитесь, что вы запустили программу с правами администратора.</system:String>
+    <system:String x:Key="UnableToLoadSettings">Не удалось загрузить настройки! Используются стандартные.</system:String>
+
+    <!-- Save Reader  -->
+    <system:String x:Key="SRHeaderError">Не удалось прочитать заголовок из файла сохранения!</system:String>
+    <system:String x:Key="SRReadBytesError">Не удалось считать байты из файла сохранения!</system:String>
+    <system:String x:Key="SRMaxByteError">Не удалось считать адрес последнего байта из файла сохранения!</system:String>
+    <system:String x:Key="SREmptyVariablesList">Список значений пуст!</system:String>
+    <system:String x:Key="SaveIsBrokenText">Вероятнее всего, файл сохранения сломан!</system:String>
+
+    <system:String x:Key="UnableToSaveSavegame">Не удалось изменить сохранение игры! Убедитесь, что у вас есть доступ к файлу.</system:String>
+    <system:String x:Key="UnableToSaveSavegameProcess">Не удалось сохранить! Файл занят другим процессом.</system:String>
+
+    <system:String x:Key="SavegameWasModified">Сохранение было изменено, но не сохранено! Вы действительно хотите закрыть его без сохранения?</system:String>
+
+    <system:String x:Key="UnableToSelectGameFolder">Не удалось выбрать папку с игрой!</system:String>
+    <system:String x:Key="UnableToSelectScriptsFolder">Не удалось выбрать папку со скриптами!</system:String>
+    <system:String x:Key="UnableToLoadSavegameLoadError">Не удалось открыть диалог выбора файла сохранения!</system:String>
+    <system:String x:Key="UnableToLoadSavegameWrongPath">Выбранный файл сохранения не существует!</system:String>
+
+    <system:String x:Key="UnableToSearch">Не удалось совершить поиск! Возможно, вы ввели неверные символы.</system:String>
+    <system:String x:Key="UnableToBackup">Не удалось создать резервную копию! Убедитесь, что у вас есть права на это.</system:String>
+    <system:String x:Key="UnableToLoadScripts">Не удалось загрузить список скриптов! Произошла неопознанная ошибка.</system:String>
+    <system:String x:Key="UnableToLoadVariable">Не удалось импортировать список переменных! Одна или несколько переменных не найдены.</system:String>
+    <system:String x:Key="NotFoundVariables">Следующие переменные не были найдены:</system:String>
+    <system:String x:Key="UnableToImportVariables">Не удалось импортировать список переменных!</system:String>
+    <system:String x:Key="UnableToExportVariables">Не удалось экспортировать переменные!</system:String>
+    <system:String x:Key="VariablesWereImported">Переменные были успешно импортированы! Для применения изменений нажмите «Сохранить».</system:String>
+    <system:String x:Key="VariablesWereNotImported">Переменные не были импортированы. Они идентичны.</system:String>
+    <system:String x:Key="ScriptActionList">Список действий:</system:String>
+
+    <!--  Info lines states  -->
+    <system:String x:Key="LoadingSaveGame">Загружается сохранение игры...</system:String>
+    <system:String x:Key="SavingSaveGame">Сохранение игры...</system:String>
+    <system:String x:Key="ImportingVariables">Импортируются переменные...</system:String>
+    <system:String x:Key="ExportingVariables">Экспортируются переменные...</system:String>
+    <system:String x:Key="BackupCreated">Резервная копия была успешно создана!</system:String>
+    <system:String x:Key="SavedSucessfully">Успешно сохранено!</system:String>
+    <system:String x:Key="UnableToLoadSavegame">Не удалось загрузить сохранение игры!</system:String>
+    <system:String x:Key="NoNeedToSave">Сохранение не требуется. Файл не был изменён.</system:String>
+    <system:String x:Key="VariablesExportedSucessfully">Переменные были успешно экспортированы!</system:String>
+
+    <!-- FP1.2: Функции удобства визуализатора Daedalus -->
+    <system:String x:Key="DaedalusGlobalSearchHint">Мгновенный поиск: квест (MIS_), NPC, диалог (DIA_), дневник... (Ctrl+F)</system:String>
+    <system:String x:Key="DaedalusGlobalSearchNoMatches">Совпадений не найдено.</system:String>
+    <system:String x:Key="DaedalusGlobalSearchPrev">Предыдущее совпадение</system:String>
+    <system:String x:Key="DaedalusGlobalSearchNext">Следующее совпадение</system:String>
+    <system:String x:Key="DaedalusGlobalSearchCountFormat">{0} / {1}</system:String>
+    <system:String x:Key="DaedalusContextFocusCenter">Сфокусировать как центр графа</system:String>
+
+    <system:String x:Key="DaedalusToggleCodePreview">Предпросмотр кода</system:String>
+    <system:String x:Key="DaedalusCodePreviewTitle">Предпросмотр кода Daedalus</system:String>
+    <system:String x:Key="DaedalusCodePreviewEmpty">Выберите узел на графе, чтобы просмотреть декомпилированный код Daedalus.</system:String>
+    <system:String x:Key="DaedalusCodePreviewInlineLive">Живые значения в коде</system:String>
+    <system:String x:Key="DaedalusCodePreviewCopy">Копировать код</system:String>
+    <system:String x:Key="DaedalusCodePreviewCopied">Код скопирован в буфер обмена.</system:String>
+    <system:String x:Key="DaedalusCodePreviewLiveVarsTitle">Переменные в коде</system:String>
+    <system:String x:Key="DaedalusCodePreviewNoLiveVars">В этом разделе нет переменных сохранения.</system:String>
+    <system:String x:Key="DaedalusCodePreviewNoSaveLoaded">Сохранение не загружено</system:String>
+    <system:String x:Key="DaedalusContextShowCode">Показать предпросмотр кода</system:String>
+
+    <system:String x:Key="ContextBacktrackVariable">Кто изменяет / читает? (Backtracking)</system:String>
+    <system:String x:Key="DaedalusTabInspector">Инспектор</system:String>
+    <system:String x:Key="DaedalusTabReferences">Ссылки</system:String>
+    <system:String x:Key="DaedalusBacktrackAction">Кто изменяет / читает?</system:String>
+    <system:String x:Key="DaedalusBacktrackTitleFormat">Backtracking: {0}</system:String>
+    <system:String x:Key="DaedalusBacktrackWritesHeader">Запись (=)</system:String>
+    <system:String x:Key="DaedalusBacktrackReadsHeader">Чтение (if / условия)</system:String>
+    <system:String x:Key="DaedalusBacktrackEmpty">Используйте «Кто изменяет / читает?» для любой переменной в редакторе, графе или предпросмотре кода.</system:String>
+    <system:String x:Key="DaedalusBacktrackNoneForSymbol">В загруженных скриптах не найдено записей или чтений для «{0}».</system:String>
+    <system:String x:Key="DaedalusBacktrackNoWrites">Записей не найдено.</system:String>
+    <system:String x:Key="DaedalusBacktrackNoReads">Чтений не найдено.</system:String>
+    <system:String x:Key="DaedalusBacktrackJumpTooltip">Перейти к узлу на графе и показать код</system:String>
+    <system:String x:Key="DaedalusPendingBacktrackHint">Загрузите GOTHIC.DAT, архив .MOD/.VDF или папку скриптов .d для отслеживания «{0}».</system:String>
+    <system:String x:Key="DaedalusBacktrackStandaloneFunc">Вспомогательная функция</system:String>
+
+    <system:String x:Key="DaedalusExportButton">Экспорт .d</system:String>
+    <system:String x:Key="DaedalusExportTooltip">Экспортировать декомпилированные скрипты GOTHIC.DAT в дерево файлов .d</system:String>
+    <system:String x:Key="DaedalusExportOnlyBinaryTooltip">Доступно только при загрузке GOTHIC.DAT или архива .MOD/.VDF.</system:String>
+    <system:String x:Key="DaedalusExportDialogTitle">Экспорт скриптов Daedalus (.d)</system:String>
+    <system:String x:Key="DaedalusExportTargetFolder">Целевая папка</system:String>
+    <system:String x:Key="DaedalusExportEncodingLabel">Кодировка вывода</system:String>
+    <system:String x:Key="DaedalusExportEncodingUtf8">UTF-8 (Современная / кроссплатформенная)</system:String>
+    <system:String x:Key="DaedalusExportGenerateGothicSrc">Создать файл проекта Gothic.src (для Gothic Sourcer)</system:String>
+    <system:String x:Key="DaedalusExportGroupDialogsByNpc">Группировать диалоги по NPC в Story\Dialoge\DIA_*.d</system:String>
+    <system:String x:Key="DaedalusExportIncludeExternals">Сохранить справку по внешним функциям в _Intern\Externals.d</system:String>
+    <system:String x:Key="DaedalusExportStartButton">Экспортировать</system:String>
+    <system:String x:Key="DaedalusExporting">Декомпиляция и экспорт файлов .d...</system:String>
+    <system:String x:Key="DaedalusExportSuccessFormat">Успешно экспортировано {0} файлов .d в «{1}» ({2:F0} мс).</system:String>
+    <system:String x:Key="DaedalusExportOpenFolderPrompt">Экспорт завершён! Открыть целевую папку в Проводнике?</system:String>
+    <system:String x:Key="DaedalusExportError">Ошибка при экспорте скриптов .d:</system:String>
+</ResourceDictionary>

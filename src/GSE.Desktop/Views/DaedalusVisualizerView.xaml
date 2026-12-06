@@ -1,0 +1,784 @@
+<UserControl x:Class="GSE.Desktop.Views.DaedalusVisualizerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:controls="clr-namespace:GSE.Desktop.Controls"
+             xmlns:converters="clr-namespace:GSE.Desktop.Converters"
+             mc:Ignorable="d"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
+             TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="ClearType"
+             PreviewKeyDown="UserControl_PreviewKeyDown">
+
+    <UserControl.Resources>
+        <converters:DaedalusNodeKindToBrushConverter x:Key="NodeKindToBrush"/>
+        <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Toolbar Card (2 compact rows) -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="10,6" Margin="0,0,0,10">
+            <StackPanel>
+                <!-- Row 1: Load / Export / Code Preview / Zoom -->
+                <DockPanel Height="34" LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ToggleButton IsChecked="{Binding IsCodePreviewVisible, Mode=TwoWay}"
+                                      Style="{StaticResource MaterialDesignOutlinedButton}"
+                                      Height="30" Padding="10,0" Margin="0,0,8,0"
+                                      IsEnabled="{Binding IsLoaded}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="CodeBraces" Width="16" Height="16" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource DaedalusToggleCodePreview}" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <Border Width="1" Height="20" Background="{DynamicResource MaterialDesignDivider}" Margin="2,0,6,0"/>
+
+                        <Button Click="ZoomOut_Click" Style="{StaticResource MaterialDesignIconButton}"
+                                Width="30" Height="30" ToolTip="{DynamicResource DaedalusZoomOut}">
+                            <materialDesign:PackIcon Kind="MagnifyMinusOutline" Width="18" Height="18"/>
+                        </Button>
+                        <Button Click="ZoomReset_Click" Style="{StaticResource ToolbarButtonStyle}"
+                                Height="30" Padding="8,0" Content="{DynamicResource DaedalusZoomReset}"/>
+                        <Button Click="ZoomFit_Click" Style="{StaticResource ToolbarButtonStyle}"
+                                Height="30" Padding="8,0" Content="{DynamicResource DaedalusZoomFit}"/>
+                        <Button Click="ZoomIn_Click" Style="{StaticResource MaterialDesignIconButton}"
+                                Width="30" Height="30" ToolTip="{DynamicResource DaedalusZoomIn}">
+                            <materialDesign:PackIcon Kind="MagnifyPlusOutline" Width="18" Height="18"/>
+                        </Button>
+                    </StackPanel>
+
+                    <DockPanel>
+                        <Button DockPanel.Dock="Left"
+                                Command="{Binding LoadBinaryOrArchiveCommand}"
+                                Style="{StaticResource MaterialDesignFlatMidBgButton}"
+                                Height="32" Padding="12,0" Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FileCodeOutline" Width="17" Height="17" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource DaedalusOpenDatOrMod}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button DockPanel.Dock="Left"
+                                Command="{Binding LoadScriptsCommand}"
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                Height="32" Padding="10,0" Margin="0,0,6,0"
+                                ToolTip="{DynamicResource DaedalusLoadScripts}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FolderOpenOutline" Width="17" Height="17" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource DaedalusOpenFolderShort}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button DockPanel.Dock="Left"
+                                Command="{Binding ExportDecompiledScriptsCommand}"
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                Height="32" Padding="10,0" Margin="0,0,10,0"
+                                ToolTip="{Binding ExportButtonToolTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FolderArrowUpOutline" Width="17" Height="17" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource DaedalusExportButton}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding ScriptsFolderDisplay, Mode=OneWay}"
+                                   ToolTip="{Binding ScriptsFolderPath, Mode=OneWay}"
+                                   VerticalAlignment="Center" FontSize="12.5" Opacity="0.75"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </DockPanel>
+
+                <!-- Row 2: Global Instant Search + Live Overlay + Depth -->
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            CornerRadius="6"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource MaterialDesignDivider}"
+                            Padding="8,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <materialDesign:PackIcon Grid.Column="0" Kind="Magnify" Width="17" Height="17"
+                                                     VerticalAlignment="Center" Opacity="0.65" Margin="0,0,6,0"/>
+
+                            <TextBox x:Name="GlobalSearchBox"
+                                     Grid.Column="1"
+                                     Text="{Binding GlobalSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding IsLoaded}"
+                                     materialDesign:HintAssist.Hint="{DynamicResource DaedalusGlobalSearchHint}"
+                                     materialDesign:TextFieldAssist.HasClearButton="True"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     FontSize="13"
+                                     VerticalAlignment="Center"
+                                     PreviewKeyDown="GlobalSearchBox_PreviewKeyDown"/>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                                        Visibility="{Binding HasGlobalSearchResults, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding SearchHitCountDisplay, Mode=OneWay}"
+                                           FontSize="11.5" Opacity="0.75" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                                <Button Command="{Binding PreviousSearchHitCommand}"
+                                        Style="{StaticResource MaterialDesignIconButton}"
+                                        Width="24" Height="24"
+                                        ToolTip="{DynamicResource DaedalusGlobalSearchPrev}">
+                                    <materialDesign:PackIcon Kind="ChevronLeft" Width="16" Height="16"/>
+                                </Button>
+                                <Button Command="{Binding NextSearchHitCommand}"
+                                        Style="{StaticResource MaterialDesignIconButton}"
+                                        Width="24" Height="24"
+                                        ToolTip="{DynamicResource DaedalusGlobalSearchNext}">
+                                    <materialDesign:PackIcon Kind="ChevronRight" Width="16" Height="16"/>
+                                </Button>
+                            </StackPanel>
+
+                            <Popup x:Name="GlobalSearchPopup"
+                                   PlacementTarget="{Binding ElementName=GlobalSearchBox}"
+                                   Placement="Bottom"
+                                   StaysOpen="False"
+                                   IsOpen="{Binding IsGlobalSearchOpen, Mode=TwoWay}"
+                                   AllowsTransparency="True"
+                                   MinWidth="420"
+                                   MaxHeight="340">
+                                <Border CornerRadius="8"
+                                        BorderThickness="1"
+                                        BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                        Background="{DynamicResource MaterialDesignCardBackground}"
+                                        Padding="4"
+                                        Margin="0,4,8,8">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.25"/>
+                                    </Border.Effect>
+                                    <Grid>
+                                        <ListBox x:Name="GlobalSearchResultsList"
+                                                 ItemsSource="{Binding GlobalSearchResults}"
+                                                 SelectedItem="{Binding SelectedGlobalSearchHit, Mode=TwoWay}"
+                                                 VirtualizingPanel.IsVirtualizing="True"
+                                                 MaxHeight="320"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 PreviewMouseLeftButtonUp="GlobalSearchResultsList_PreviewMouseLeftButtonUp"
+                                                 Visibility="{Binding HasGlobalSearchResults, Converter={StaticResource BoolToVis}}">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="2,3" MinWidth="390">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Grid.Column="0"
+                                                                Width="8" Height="28" CornerRadius="3"
+                                                                Margin="0,0,8,0"
+                                                                Background="{Binding Kind, Converter={StaticResource NodeKindToBrush}}"/>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding PrimaryText}" FontWeight="SemiBold" FontSize="12.5"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding SecondaryText}" Opacity="0.7" FontSize="11.5"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+
+                                        <TextBlock Text="{DynamicResource DaedalusGlobalSearchNoMatches}"
+                                                   Visibility="{Binding HasGlobalSearchResults, Converter={StaticResource InverseBoolToVis}}"
+                                                   Padding="12,10" Opacity="0.7" FontSize="12.5"/>
+                                    </Grid>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox IsChecked="{Binding LiveOverlayEnabled, Mode=TwoWay}"
+                                  Content="{DynamicResource DaedalusLiveOverlay}"
+                                  FontSize="13" Margin="0,0,14,0" VerticalAlignment="Center"/>
+
+                        <TextBlock Text="{DynamicResource DaedalusDepthLabel}" VerticalAlignment="Center"
+                                   FontSize="13" Opacity="0.8" Margin="0,0,6,0"/>
+                        <ComboBox ItemsSource="{Binding DepthOptions}"
+                                  SelectedItem="{Binding SelectedDepth, Mode=TwoWay}"
+                                  Width="54" FontSize="13" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 3-Column Workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" MinWidth="210"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="300" MinWidth="240"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Pane: Explorer -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBox Grid.Row="0"
+                             Text="{Binding ExplorerSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             materialDesign:HintAssist.Hint="{DynamicResource DaedalusExplorerSearchHint}"
+                             materialDesign:TextFieldAssist.HasClearButton="True"
+                             FontSize="13"/>
+
+                    <ComboBox Grid.Row="2"
+                              ItemsSource="{Binding ExplorerCategories}"
+                              DisplayMemberPath="DisplayName"
+                              SelectedItem="{Binding SelectedExplorerCategory, Mode=TwoWay}"
+                              FontSize="13"/>
+
+                    <ListBox Grid.Row="4"
+                             ItemsSource="{Binding ExplorerView, Mode=OneWay}"
+                             SelectedItem="{Binding SelectedExplorerEntry, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,3">
+                                    <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Medium"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.65"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+            <!-- Center Pane: Graph Canvas + Collapsible Code Preview -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="200"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition x:Name="CodePreviewRow" Height="0" MinHeight="0"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="0" ClipToBounds="True">
+                    <Grid>
+                        <controls:DaedalusGraphCanvas x:Name="GraphCanvas"
+                                                      FullGraph="{Binding FullGraph, Mode=OneWay}"
+                                                      LayoutResult="{Binding LayoutResult, Mode=OneWay}"
+                                                      SelectedNodeId="{Binding SelectedNodeId, Mode=OneWay}"
+                                                      LiveOverlayEnabled="{Binding LiveOverlayEnabled, Mode=OneWay}"
+                                                      SaveStateProvider="{Binding SaveStateProvider, Mode=OneWay}"
+                                                      LiveStateVersion="{Binding LiveStateVersion, Mode=OneWay}"
+                                                      NodeSelected="GraphCanvas_NodeSelected"
+                                                      NodeDoubleClicked="GraphCanvas_NodeDoubleClicked"
+                                                      NodeBacktrackRequested="GraphCanvas_NodeBacktrackRequested"
+                                                      NodeCodePreviewRequested="GraphCanvas_NodeCodePreviewRequested"
+                                                      NodeOpenInSaveEditorRequested="GraphCanvas_NodeOpenInSaveEditorRequested"/>
+
+                        <!-- Empty State -->
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440"
+                                    Visibility="{Binding IsLoaded, Converter={StaticResource InverseBoolToVis}}">
+                            <materialDesign:PackIcon Kind="GraphOutline" Width="48" Height="48"
+                                                     HorizontalAlignment="Center" Opacity="0.5" Margin="0,0,0,12"/>
+                            <TextBlock Text="{DynamicResource DaedalusEmptyTitle}"
+                                       FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{DynamicResource DaedalusEmptyHint}"
+                                       TextWrapping="Wrap" TextAlignment="Center" FontSize="13" Opacity="0.72"/>
+                        </StackPanel>
+
+                        <!-- Compact Legend -->
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10"
+                                CornerRadius="6" BorderThickness="1"
+                                BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                Background="{DynamicResource MaterialDesignCardBackground}"
+                                Opacity="0.92" Padding="8,5"
+                                Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal"
+                                            Visibility="{Binding IsLiveLegendVisible, Converter={StaticResource InverseBoolToVis}}">
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusRunningBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Quest" FontSize="11" Margin="0,0,10,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusModifiedBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Dialog" FontSize="11" Margin="0,0,10,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusSuccessBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="NPC" FontSize="11" Margin="0,0,10,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="#A855F7" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Topic" FontSize="11"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal"
+                                            Visibility="{Binding IsLiveLegendVisible, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{DynamicResource DaedalusLiveLegendTitle}" FontSize="11" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusSuccessBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="{DynamicResource DaedalusLiveStatusCompleted}" FontSize="11" Margin="0,0,10,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusRunningBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="{DynamicResource DaedalusLiveStatusRunning}" FontSize="11" Margin="0,0,10,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusModifiedBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="{DynamicResource DaedalusLiveStatusAvailable}" FontSize="11" Margin="0,0,10,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusFailedBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="{DynamicResource DaedalusLiveStatusFailed}" FontSize="11" Margin="0,0,10,0"/>
+                                    <Border Width="8" Height="8" CornerRadius="2" Background="{StaticResource StatusNeutralBrush}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="{DynamicResource DaedalusLiveStatusLocked}" FontSize="11"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" Background="Transparent"
+                              Visibility="{Binding IsCodePreviewVisible, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- Collapsible Code Preview Card -->
+                <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="10,8"
+                        Visibility="{Binding IsCodePreviewVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="6"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <DockPanel Grid.Row="0" LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox IsChecked="{Binding ShowInlineLiveValues, Mode=TwoWay}"
+                                          Content="{DynamicResource DaedalusCodePreviewInlineLive}"
+                                          FontSize="12" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <Button Command="{Binding CopyCodePreviewCommand}"
+                                        Style="{StaticResource MaterialDesignIconButton}"
+                                        Width="26" Height="26"
+                                        ToolTip="{DynamicResource DaedalusCodePreviewCopy}">
+                                    <materialDesign:PackIcon Kind="ContentCopy" Width="15" Height="15"/>
+                                </Button>
+                                <Button Command="{Binding CloseCodePreviewCommand}"
+                                        Style="{StaticResource MaterialDesignIconButton}"
+                                        Width="26" Height="26" Margin="2,0,0,0">
+                                    <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
+                                </Button>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="CodeBraces" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding CodePreviewHeaderTitle}" FontWeight="SemiBold" FontSize="13"
+                                           VerticalAlignment="Center" MaxWidth="200" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                                <ComboBox ItemsSource="{Binding CodePreviewSections}"
+                                          DisplayMemberPath="Title"
+                                          SelectedItem="{Binding SelectedCodeSection, Mode=TwoWay}"
+                                          MinWidth="170" MaxWidth="260" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Body -->
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="245"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding ActiveCodePreviewText, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     FontFamily="Consolas"
+                                     FontSize="12"
+                                     AcceptsReturn="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Padding="0,0,8,0"/>
+
+                            <Border Grid.Column="1"
+                                    BorderThickness="1,0,0,0"
+                                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                    Padding="10,0,0,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="{DynamicResource DaedalusCodePreviewLiveVarsTitle}"
+                                               FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+
+                                    <TextBlock Grid.Row="1" Text="{DynamicResource DaedalusCodePreviewNoSaveLoaded}"
+                                               FontSize="11" Opacity="0.65" Margin="0,0,0,4"
+                                               Visibility="{Binding HasActiveSave, Converter={StaticResource InverseBoolToVis}}"/>
+
+                                    <TextBlock Grid.Row="2" Text="{DynamicResource DaedalusCodePreviewNoLiveVars}"
+                                               FontSize="11.5" Opacity="0.65" TextWrapping="Wrap"
+                                               Visibility="{Binding HasActiveCodeVariables, Converter={StaticResource InverseBoolToVis}}"/>
+
+                                    <ListBox Grid.Row="2"
+                                             ItemsSource="{Binding ActiveCodeVariables}"
+                                             Background="Transparent" BorderThickness="0"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             Visibility="{Binding HasActiveCodeVariables, Converter={StaticResource BoolToVis}}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,4,0">
+                                                        <TextBlock Text="{Binding VariableName}" FontFamily="Consolas" FontSize="11.5"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <Border CornerRadius="3" Padding="4,1" HorizontalAlignment="Left" Margin="0,2,0,0">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="{StaticResource StatusNeutralBrush}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StatusKey}" Value="Running">
+                                                                            <Setter Property="Background" Value="{StaticResource StatusRunningBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding StatusKey}" Value="Completed">
+                                                                            <Setter Property="Background" Value="{StaticResource StatusSuccessBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding StatusKey}" Value="Available">
+                                                                            <Setter Property="Background" Value="{StaticResource StatusModifiedBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding StatusKey}" Value="Failed">
+                                                                            <Setter Property="Background" Value="{StaticResource StatusFailedBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock Text="{Binding ValueDisplay}" FontSize="10" Foreground="White" FontWeight="SemiBold"/>
+                                                        </Border>
+                                                    </StackPanel>
+
+                                                    <Button Grid.Column="1"
+                                                            Command="{Binding DataContext.BacktrackVariableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding VariableName}"
+                                                            Style="{StaticResource MaterialDesignIconButton}"
+                                                            Width="24" Height="24"
+                                                            ToolTip="{DynamicResource DaedalusBacktrackAction}">
+                                                        <materialDesign:PackIcon Kind="SourceBranch" Width="14" Height="14"/>
+                                                    </Button>
+                                                    <Button Grid.Column="2"
+                                                            Command="{Binding DataContext.OpenVariableInSaveEditorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding VariableName}"
+                                                            IsEnabled="{Binding ExistsInSave}"
+                                                            Style="{StaticResource MaterialDesignIconButton}"
+                                                            Width="24" Height="24"
+                                                            ToolTip="{DynamicResource DaedalusInspectorOpenInEditor}">
+                                                        <materialDesign:PackIcon Kind="OpenInNew" Width="14" Height="14"/>
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <GridSplitter Grid.Column="3" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+            <!-- Right Pane: Inspector / References (Backtracking) -->
+            <Border Grid.Column="4" Style="{StaticResource CardBorderStyle}" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Tab Toggle -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="4"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <RadioButton Grid.Column="0"
+                                     IsChecked="{Binding IsInspectorTabSelected, Mode=TwoWay}"
+                                     Style="{StaticResource MaterialDesignTabRadioButton}"
+                                     Height="30" HorizontalContentAlignment="Center"
+                                     Content="{DynamicResource DaedalusTabInspector}"/>
+
+                        <RadioButton Grid.Column="2"
+                                     IsChecked="{Binding IsBacktrackTabSelected, Mode=TwoWay}"
+                                     Style="{StaticResource MaterialDesignTabRadioButton}"
+                                     Height="30" HorizontalContentAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{DynamicResource DaedalusTabReferences}" VerticalAlignment="Center"/>
+                                <Border CornerRadius="8" Background="{StaticResource StatusRunningBrush}"
+                                        Padding="5,0" Margin="5,0,0,0" VerticalAlignment="Center"
+                                        Visibility="{Binding HasAnyBacktrackResults, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding BacktrackTotalCount}" FontSize="10" Foreground="White" FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+                        </RadioButton>
+                    </Grid>
+
+                    <!-- Tab 1: Inspector -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding IsInspectorTabSelected, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <TextBlock Text="{DynamicResource DaedalusInspectorNoSelection}"
+                                       TextWrapping="Wrap" Opacity="0.68" FontSize="13"
+                                       Visibility="{Binding HasSelectedNode, Converter={StaticResource InverseBoolToVis}}"/>
+
+                            <StackPanel Visibility="{Binding HasSelectedNode, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <Border CornerRadius="4" Padding="6,2" Margin="0,0,8,0"
+                                            Background="{Binding SelectedNode.Kind, Converter={StaticResource NodeKindToBrush}}">
+                                        <TextBlock Text="{Binding SelectedNode.Kind}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding SelectedNode.Label}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedNode.Subtitle}" FontSize="12" Opacity="0.72" TextWrapping="Wrap" Margin="0,2,0,8"/>
+
+                                <!-- Source Location -->
+                                <Button Command="{Binding OpenSourceLocationCommand}"
+                                        IsEnabled="{Binding CanOpenSourceFile, Mode=OneWay}"
+                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                        HorizontalAlignment="Left" Padding="4,2" Height="26" Margin="0,0,0,6"
+                                        Visibility="{Binding HasLocation, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FileCodeOutline" Width="15" Height="15" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding SelectedLocationDisplay}" FontSize="12" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- Quick Actions: Backtracking & Code Preview -->
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button Command="{Binding BacktrackSelectedNodeCommand}"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Height="28" Padding="8,0" Margin="0,0,6,4"
+                                            Visibility="{Binding HasLinkedSaveVariable, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="SourceBranch" Width="14" Height="14" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource DaedalusBacktrackAction}" FontSize="11.5" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding ShowSelectedNodeCodeCommand}"
+                                            Style="{StaticResource ToolbarButtonStyle}"
+                                            Height="28" Padding="8,0" Margin="0,0,0,4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="CodeBraces" Width="14" Height="14" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource DaedalusContextShowCode}" FontSize="11.5" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+
+                                <!-- Live Savegame Box -->
+                                <Border CornerRadius="8" BorderThickness="1"
+                                        BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                        Padding="8" Margin="0,0,0,10"
+                                        Visibility="{Binding HasLiveSaveValue, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource DaedalusInspectorLiveSave}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="6"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Grid.Column="0" Text="{Binding LiveSaveValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="13"/>
+                                            <Button Grid.Column="2" Command="{Binding ApplyLiveValueCommand}"
+                                                    Content="{DynamicResource DaedalusInspectorApplyValue}"
+                                                    Style="{StaticResource ToolbarButtonStyle}" Height="28"/>
+                                        </Grid>
+                                        <Button Command="{Binding OpenInSaveEditorCommand}"
+                                                Style="{StaticResource MaterialDesignFlatButton}"
+                                                HorizontalAlignment="Left" Padding="4,2" Height="28" Margin="0,6,0,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="OpenInNew" Width="15" Height="15" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource DaedalusInspectorOpenInEditor}" FontSize="12" Margin="5,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="{Binding InspectorNpcSummary}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                                <!-- Conditions -->
+                                <TextBlock Text="{DynamicResource DaedalusInspectorConditions}" Style="{StaticResource SectionHeaderTextStyle}" Margin="0,4,0,4"/>
+                                <ItemsControl ItemsSource="{Binding InspectorConditions}" Margin="0,0,0,8">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" Margin="0,1"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Effects -->
+                                <TextBlock Text="{DynamicResource DaedalusInspectorEffects}" Style="{StaticResource SectionHeaderTextStyle}" Margin="0,4,0,4"/>
+                                <ItemsControl ItemsSource="{Binding InspectorEffects}" Margin="0,0,0,8">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" Margin="0,1"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Log Entries -->
+                                <TextBlock Text="{DynamicResource DaedalusInspectorLogEntries}" Style="{StaticResource SectionHeaderTextStyle}" Margin="0,4,0,4"/>
+                                <ItemsControl ItemsSource="{Binding InspectorLogEntries}" Margin="0,0,0,8">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Margin="0,2"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- Tab 2: References (Backtracking) -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding IsBacktrackTabSelected, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <TextBlock Text="{DynamicResource DaedalusBacktrackEmpty}"
+                                       TextWrapping="Wrap" Opacity="0.68" FontSize="13"
+                                       Visibility="{Binding HasBacktrackVariable, Converter={StaticResource InverseBoolToVis}}"/>
+
+                            <StackPanel Visibility="{Binding HasBacktrackVariable, Converter={StaticResource BoolToVis}}">
+                                <!-- Header -->
+                                <Border CornerRadius="6" BorderThickness="1"
+                                        BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                        Padding="8" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding BacktrackTitle}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <DockPanel Margin="0,4,0,0" Visibility="{Binding HasBacktrackLiveValue, Converter={StaticResource BoolToVis}}">
+                                            <Button DockPanel.Dock="Right"
+                                                    Command="{Binding OpenVariableInSaveEditorCommand}"
+                                                    CommandParameter="{Binding BacktrackVariableName}"
+                                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                                    Padding="4,0" Height="22">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="OpenInNew" Width="13" Height="13" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{DynamicResource DaedalusInspectorOpenInEditor}" FontSize="11" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <TextBlock Text="{Binding BacktrackLiveValueDisplay, StringFormat='Save = {0}'}"
+                                                       FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" Opacity="0.85"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="{Binding BacktrackNoneForSymbolText}"
+                                           TextWrapping="Wrap" Opacity="0.7" FontSize="12.5" Margin="0,0,0,8"
+                                           Visibility="{Binding HasAnyBacktrackResults, Converter={StaticResource InverseBoolToVis}}"/>
+
+                                <!-- Writes Section -->
+                                <StackPanel Margin="0,0,0,10">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="{DynamicResource DaedalusBacktrackWritesHeader}" Style="{StaticResource SectionHeaderTextStyle}"/>
+                                        <TextBlock Text="{Binding BacktrackWrites.Count, StringFormat=' ({0})'}" FontSize="12" Opacity="0.7" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{DynamicResource DaedalusBacktrackNoWrites}" FontSize="12" Opacity="0.65"
+                                               Visibility="{Binding HasBacktrackWrites, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <ItemsControl ItemsSource="{Binding BacktrackWrites}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Command="{Binding DataContext.JumpToBacktrackReferenceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Padding="0" Height="Auto" Margin="0,0,0,4"
+                                                        ToolTip="{DynamicResource DaedalusBacktrackJumpTooltip}">
+                                                    <Border CornerRadius="6" BorderThickness="1"
+                                                            BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                                            ClipToBounds="True">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="4"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Grid.Column="0" Background="{StaticResource StatusModifiedBrush}"/>
+                                                            <StackPanel Grid.Column="1" Margin="8,5">
+                                                                <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.72" TextTrimming="CharacterEllipsis"/>
+                                                                <DockPanel Margin="0,2,0,0">
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding LocationDisplay}" FontSize="10.5" Opacity="0.6" Margin="6,0,0,0"/>
+                                                                    <TextBlock Text="{Binding ExpressionSummary}" FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                                </DockPanel>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <!-- Reads Section -->
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="{DynamicResource DaedalusBacktrackReadsHeader}" Style="{StaticResource SectionHeaderTextStyle}"/>
+                                        <TextBlock Text="{Binding BacktrackReads.Count, StringFormat=' ({0})'}" FontSize="12" Opacity="0.7" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{DynamicResource DaedalusBacktrackNoReads}" FontSize="12" Opacity="0.65"
+                                               Visibility="{Binding HasBacktrackReads, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <ItemsControl ItemsSource="{Binding BacktrackReads}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Command="{Binding DataContext.JumpToBacktrackReferenceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Padding="0" Height="Auto" Margin="0,0,0,4"
+                                                        ToolTip="{DynamicResource DaedalusBacktrackJumpTooltip}">
+                                                    <Border CornerRadius="6" BorderThickness="1"
+                                                            BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                                            ClipToBounds="True">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="4"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Grid.Column="0" Background="{StaticResource StatusRunningBrush}"/>
+                                                            <StackPanel Grid.Column="1" Margin="8,5">
+                                                                <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.72" TextTrimming="CharacterEllipsis"/>
+                                                                <DockPanel Margin="0,2,0,0">
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding LocationDisplay}" FontSize="10.5" Opacity="0.6" Margin="6,0,0,0"/>
+                                                                    <TextBlock Text="{Binding ExpressionSummary}" FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                                </DockPanel>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

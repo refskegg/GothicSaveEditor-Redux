@@ -1,0 +1,286 @@
+<ResourceDictionary 
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Main window & Navigation -->
+    <system:String x:Key="GSETitle">GothicSaveEditor Redux</system:String>
+    <system:String x:Key="NavSaveEditor">Save Editor</system:String>
+    <system:String x:Key="NavSaveDiff">Save Diff</system:String>
+    <system:String x:Key="NavDaedalusVisualizer">Daedalus Visualizer</system:String>
+
+    <system:String x:Key="ToolbarOpen">Open</system:String>
+    <system:String x:Key="ToolbarSave">Save</system:String>
+    <system:String x:Key="ToolbarSaveAs">Save As</system:String>
+    <system:String x:Key="ToolbarBackup">Backup</system:String>
+    <system:String x:Key="ToolbarExport">Export</system:String>
+    <system:String x:Key="ToolbarClose">Close</system:String>
+    <system:String x:Key="ToolbarSettings">Settings</system:String>
+    <system:String x:Key="ToolbarAbout">About</system:String>
+
+    <system:String x:Key="Ready">Ready — open a SAVEDAT.SAV file</system:String>
+    <system:String x:Key="UnsavedChangesFormat">{0} unsaved change(s)</system:String>
+    <system:String x:Key="VariablesCountFormat">Variables: {0}</system:String>
+
+    <system:String x:Key="SettingsSectionGame">Game Directory</system:String>
+    <system:String x:Key="SettingsSectionLocalization">Language &amp; Encoding</system:String>
+    <system:String x:Key="SettingsSectionAppearance">Appearance &amp; Integration</system:String>
+    <system:String x:Key="SettingsSectionBackups">Automatic Backups</system:String>
+
+    <system:String x:Key="AboutTitle">About GothicSaveEditor Redux</system:String>
+    <system:String x:Key="AboutDescription">Modern, high-performance savegame editor, diff analyzer, and Daedalus script visualizer for Gothic 1, Gothic 2 (NotR), and large mods (.NET 10).</system:String>
+    <system:String x:Key="AboutFeatures">• Structured BinSafe parser &amp; atomic saving with SHA-256 verification&#x0a;• High-speed Save Diff engine with noise filters &amp; 1-click revert&#x0a;• Interactive Daedalus script &amp; quest graph visualizer (GOTHIC.DAT/.MOD/.VDF or .d) with instant search, live code preview, backtracking &amp; .d export&#x0a;• Automatic folder backups with rotation, GitHub update check &amp; DE/EN/PL/RU localization</system:String>
+    <system:String x:Key="AboutCredits">Based on the original GothicSaveEditor fork by Flycrafting (originally created by RightMAN).</system:String>
+    <system:String x:Key="AboutClose">Close</system:String>
+
+    <system:String x:Key="Savegame">Savegame</system:String>
+    <system:String x:Key="Open">Open (Ctrl+A)</system:String>
+    <system:String x:Key="Save">Save (Ctrl+S)</system:String>
+    <system:String x:Key="SaveAs">Save As (Ctrl+Shift+S)</system:String>
+    <system:String x:Key="MakeBackup">Make Backup (Ctrl+B)</system:String>
+    <system:String x:Key="Close">Close (Ctrl+X)</system:String>
+
+    <system:String x:Key="Tools">Tools</system:String>
+    <system:String x:Key="ApplyScript">Apply Script</system:String>
+    <system:String x:Key="ExportVariables">Export variables</system:String>
+
+    <system:String x:Key="Settings">Settings</system:String>
+    <system:String x:Key="About">About program (Github)</system:String>
+
+    <system:String x:Key="Variable">Variable</system:String>
+    <system:String x:Key="Value">Value</system:String>
+    <system:String x:Key="Search">Search variables...</system:String>
+    <system:String x:Key="Cancel">Cancel</system:String>
+
+    <system:String x:Key="FilterCategoryAll">All Categories</system:String>
+    <system:String x:Key="FilterCategoryQuests">Quests (MIS_)</system:String>
+    <system:String x:Key="FilterCategoryDialogs">Dialogs (DIA_)</system:String>
+    <system:String x:Key="FilterCategoryDefeated">Defeated Enemies (_ISDEAD)</system:String>
+    <system:String x:Key="FilterCategoryModified">Modified Only</system:String>
+
+    <system:String x:Key="FilterValueAll">All Values</system:String>
+    <system:String x:Key="FilterValueZero">Value = 0</system:String>
+    <system:String x:Key="FilterValueOne">Value = 1</system:String>
+    <system:String x:Key="FilterValueGreaterThanZero">Value &gt; 0</system:String>
+
+    <system:String x:Key="ContextInspectInDaedalus">Inspect in Daedalus Visualizer</system:String>
+    <system:String x:Key="ContextCopyVariableName">Copy variable name</system:String>
+    <system:String x:Key="ContextRevertVariable">Revert to original value</system:String>
+
+    <!-- Settings window -->
+    <system:String x:Key="SettingsWindow">Settings</system:String>
+    <system:String x:Key="GothicPath">Path to the Gothic Folder</system:String>
+    <system:String x:Key="SettingsScriptsPathLabel">Default Daedalus Scripts Folder (.d)</system:String>
+    <system:String x:Key="Language">Language</system:String>
+    <system:String x:Key="Encoding">Savegame Encoding</system:String>
+    <system:String x:Key="Encoding1252">Windows-1252 (Western / German / English)</system:String>
+    <system:String x:Key="Encoding1250">Windows-1250 (Central European / Polish)</system:String>
+    <system:String x:Key="Encoding1251">Windows-1251 (Cyrillic / Russian)</system:String>
+    <system:String x:Key="DarkMode">Dark Mode</system:String>
+    <system:String x:Key="AssociateSavFiles">Associate .SAV files with GothicSaveEditor</system:String>
+    <system:String x:Key="KeepBackups">Create and keep backups of Savegames</system:String>
+    <system:String x:Key="OpenBackupsFolder">Open backups folder</system:String>
+    <system:String x:Key="DeleteBackups">Delete all backups</system:String>
+
+    <system:String x:Key="AgreeBackupsDeleting">Are you sure about deleting all backups?</system:String>
+    <system:String x:Key="CouldNotDeleteBackups">Could not delete one or more backups. Make sure that you have access for it.</system:String>
+
+    <!-- Save Diff -->
+    <system:String x:Key="DiffSaveAPathLabel">Save A (Reference / Old)</system:String>
+    <system:String x:Key="DiffSaveBPathLabel">Save B (Target / New)</system:String>
+    <system:String x:Key="DiffUseActiveSave">Use active save</system:String>
+    <system:String x:Key="DiffBrowse">Browse...</system:String>
+    <system:String x:Key="DiffSwapAB">Swap A ↔ B</system:String>
+    <system:String x:Key="DiffCompare">Compare</system:String>
+    <system:String x:Key="DiffExport">Export Diff</system:String>
+    <system:String x:Key="DiffFilterCategoryAll">All Categories</system:String>
+    <system:String x:Key="DiffFilterCategoryQuest">Quests (MIS_)</system:String>
+    <system:String x:Key="DiffFilterCategoryDialog">Dialogs (DIA_)</system:String>
+    <system:String x:Key="DiffFilterCategoryDefeated">Defeated (_ISDEAD)</system:String>
+    <system:String x:Key="DiffFilterCategoryAiVar">AI Vars / Arrays</system:String>
+    <system:String x:Key="DiffFilterKindAll">All Changes</system:String>
+    <system:String x:Key="DiffFilterKindModified">Modified</system:String>
+    <system:String x:Key="DiffFilterKindAdded">Added (only B)</system:String>
+    <system:String x:Key="DiffFilterKindRemoved">Removed (only A)</system:String>
+    <system:String x:Key="DiffIgnoreDefaultNoise">Hide default noise</system:String>
+    <system:String x:Key="DiffGroupArrays">Group arrays (aivar)</system:String>
+    <system:String x:Key="DiffEditCustomRegex">Custom Regex Filters</system:String>
+    <system:String x:Key="DiffCustomRegexHint">One regex pattern per line to exclude matching variable names...</system:String>
+    <system:String x:Key="DiffCustomRegexInvalid">Invalid regex pattern:</system:String>
+    <system:String x:Key="DiffColKind">Type</system:String>
+    <system:String x:Key="DiffColVariable">Variable</system:String>
+    <system:String x:Key="DiffColValueA">Value A</system:String>
+    <system:String x:Key="DiffColValueB">Value B</system:String>
+    <system:String x:Key="DiffColDelta">Delta</system:String>
+    <system:String x:Key="DiffColActions">Actions</system:String>
+    <system:String x:Key="DiffKindModified">Modified</system:String>
+    <system:String x:Key="DiffKindAdded">Added</system:String>
+    <system:String x:Key="DiffKindRemoved">Removed</system:String>
+    <system:String x:Key="DiffRevertOne">Revert to Value A</system:String>
+    <system:String x:Key="DiffOpenInEditor">Show in Save Editor</system:String>
+    <system:String x:Key="DiffInspectInDaedalus">Inspect in Daedalus Visualizer</system:String>
+    <system:String x:Key="DiffCopyName">Copy variable name</system:String>
+    <system:String x:Key="DiffRevertSelected">Revert selected to Value A</system:String>
+    <system:String x:Key="DiffRevertArrayGroup">Revert entire array group</system:String>
+    <system:String x:Key="DiffSummaryFormat">{0} changes ({1} noise hidden)</system:String>
+    <system:String x:Key="DiffReadyHint">Select Save A and Save B to compare</system:String>
+    <system:String x:Key="DiffComparing">Comparing savegames...</system:String>
+    <system:String x:Key="DiffRevertPromptTitle">Confirm Revert</system:String>
+    <system:String x:Key="DiffRevertInMemoryPrompt">Apply {0} revert(s) to the currently open Save Editor in memory?</system:String>
+    <system:String x:Key="DiffRevertToDiskPrompt">Write {0} revert(s) directly to Save B on disk? (A backup will be created automatically)</system:String>
+    <system:String x:Key="DiffRevertSuccessFormat">Reverted {0} variable(s) successfully.</system:String>
+    <system:String x:Key="DiffExportSuccess">Diff exported successfully.</system:String>
+
+    <!-- Daedalus Visualizer -->
+    <system:String x:Key="DaedalusLoadScripts">Load .d Scripts Folder</system:String>
+    <system:String x:Key="DaedalusNoFolderLoaded">No script folder loaded</system:String>
+    <system:String x:Key="DaedalusLiveOverlay">Live Save Overlay</system:String>
+    <system:String x:Key="DaedalusZoomOut">Zoom Out</system:String>
+    <system:String x:Key="DaedalusZoomReset">100%</system:String>
+    <system:String x:Key="DaedalusZoomFit">Fit</system:String>
+    <system:String x:Key="DaedalusZoomIn">Zoom In</system:String>
+    <system:String x:Key="DaedalusDepthLabel">Depth:</system:String>
+    <system:String x:Key="DaedalusExplorerSearchHint">Search symbols...</system:String>
+    <system:String x:Key="DaedalusCatQuests">Quests (MIS_)</system:String>
+    <system:String x:Key="DaedalusCatNpcs">NPCs</system:String>
+    <system:String x:Key="DaedalusCatDialogs">Dialogs (C_INFO)</system:String>
+    <system:String x:Key="DaedalusCatLogTopics">Log Topics</system:String>
+    <system:String x:Key="DaedalusCatItems">Items</system:String>
+    <system:String x:Key="DaedalusEmptyTitle">Daedalus Script &amp; Quest Visualizer</system:String>
+    <system:String x:Key="DaedalusEmptyHint">Open a GOTHIC.DAT file, a .MOD/.VDF archive, or a folder containing .d scripts to explore quests, dialogs, NPCs, and live savegame states.</system:String>
+    <system:String x:Key="DaedalusLegendTitle">Legend</system:String>
+    <system:String x:Key="DaedalusInspectorTitle">Node Inspector</system:String>
+    <system:String x:Key="DaedalusInspectorNoSelection">Select a node in the graph or explorer to inspect its details.</system:String>
+    <system:String x:Key="DaedalusInspectorLocation">Source Location</system:String>
+    <system:String x:Key="DaedalusInspectorLiveSave">Live Savegame Value</system:String>
+    <system:String x:Key="DaedalusInspectorOpenInEditor">Open in Save Editor</system:String>
+    <system:String x:Key="DaedalusInspectorApplyValue">Apply Value</system:String>
+    <system:String x:Key="DaedalusInspectorNpc">NPC &amp; Properties</system:String>
+    <system:String x:Key="DaedalusInspectorConditions">Conditions (Reads)</system:String>
+    <system:String x:Key="DaedalusInspectorEffects">Effects (Writes &amp; Calls)</system:String>
+    <system:String x:Key="DaedalusInspectorLogEntries">Journal Entries</system:String>
+    <system:String x:Key="DaedalusInspectorSourceCode">Source Code Snippet</system:String>
+    <system:String x:Key="DaedalusParsing">Parsing .d scripts...</system:String>
+    <system:String x:Key="DaedalusStatsFormat">Files: {0} | Quests: {1} | Dialogs: {2} | NPCs: {3}</system:String>
+    <system:String x:Key="DaedalusDiagnosticsFormat">Warnings: {0}</system:String>
+    <system:String x:Key="DaedalusPendingInspectHint">Load a GOTHIC.DAT, a .MOD/.VDF archive, or a .d scripts folder to inspect '{0}'.</system:String>
+    <system:String x:Key="DaedalusSymbolNotFoundFormat">Symbol '{0}' was not found in the loaded scripts.</system:String>
+    <system:String x:Key="DaedalusOpenDatOrMod">Open GOTHIC.DAT / .MOD</system:String>
+    <system:String x:Key="DaedalusOpenFolderShort">.d Folder</system:String>
+    <system:String x:Key="DaedalusDecompiling">Decompiling GOTHIC.DAT...</system:String>
+    <system:String x:Key="DaedalusNoGothicDatInArchive">No GOTHIC.DAT was found inside the selected archive.</system:String>
+    <system:String x:Key="DaedalusLiveStatusCompleted">Completed</system:String>
+    <system:String x:Key="DaedalusLiveStatusRunning">Active</system:String>
+    <system:String x:Key="DaedalusLiveStatusAvailable">Available</system:String>
+    <system:String x:Key="DaedalusLiveStatusFailed">Failed</system:String>
+    <system:String x:Key="DaedalusLiveStatusLocked">Locked / Inactive</system:String>
+    <system:String x:Key="DaedalusLiveStatusSpoken">Spoken</system:String>
+    <system:String x:Key="DaedalusLiveLegendTitle">Live Status:</system:String>
+
+    <!-- GitHub Update Checker -->
+    <system:String x:Key="UpdateSectionTitle">Application Updates</system:String>
+    <system:String x:Key="UpdateStatusNotChecked">Not checked yet</system:String>
+    <system:String x:Key="UpdateStatusChecking">Checking for updates...</system:String>
+    <system:String x:Key="UpdateStatusUpToDate">Up to date ({0})</system:String>
+    <system:String x:Key="UpdateStatusAvailable">Update available: v{0}</system:String>
+    <system:String x:Key="UpdateStatusOffline">Offline / Unreachable</system:String>
+    <system:String x:Key="UpdateCheckNowButton">Check for Updates</system:String>
+    <system:String x:Key="UpdateOpenReleaseButton">Open Release on GitHub</system:String>
+    <system:String x:Key="UpdateAvailableTooltipFormat">About GothicSaveEditor Redux — Update available: v{0}</system:String>
+
+    <!-- Message boxes -->
+    <system:String x:Key="Warning">Warning</system:String>
+    <system:String x:Key="UnexpectedError">An unexpected error occurred:</system:String>
+
+    <system:String x:Key="UnableToSaveSettings">Unable to apply current settings! Make sure that you run the program with administrator rights.</system:String>
+    <system:String x:Key="UnableToLoadSettings">Unable to load settings! Use default.</system:String>
+
+    <!-- SaveReader.cs  -->
+    <system:String x:Key="SRHeaderError">Unable to read header from savegame file!</system:String>
+    <system:String x:Key="SRReadBytesError">Unable to read bytes from savegame file!</system:String>
+    <system:String x:Key="SRMaxByteError">Unable to read last byte from savegame file!</system:String>
+    <system:String x:Key="SREmptyVariablesList">Variables list is empty!</system:String>
+    <system:String x:Key="SaveIsBrokenText">Savegame is probably broken!</system:String>
+
+    <system:String x:Key="UnableToSaveSavegame">Unable to edit savegame! Make sure that you have access to the file.</system:String>
+    <system:String x:Key="UnableToSaveSavegameProcess">Unable to save savegame! File is used by another process.</system:String>
+
+    <system:String x:Key="SavegameWasModified">Savegame was modified but wasn't saved. Are you sure you want to close it without saving?</system:String>
+
+    <system:String x:Key="UnableToSelectGameFolder">Unable to select game folder!</system:String>
+    <system:String x:Key="UnableToSelectScriptsFolder">Unable to select scripts folder!</system:String>
+    <system:String x:Key="UnableToLoadSavegameLoadError">Could not open file dialog to select savegame!</system:String>
+    <system:String x:Key="UnableToLoadSavegameWrongPath">The selected savegame file does not exist!</system:String>
+
+    <system:String x:Key="UnableToSearch">Could not perform the search! Maybe, you entered wrong characters.</system:String>
+    <system:String x:Key="UnableToBackup">Unable to create backup! Make sure that you have access for it.</system:String>
+    <system:String x:Key="UnableToLoadScripts">Unable to load script list! An unknown error happened.</system:String>
+    <system:String x:Key="UnableToLoadVariable">Unable to load variables list! One or few variables were not found.</system:String>
+    <system:String x:Key="NotFoundVariables">These variables were not found:!</system:String>
+    <system:String x:Key="UnableToImportVariables">Unable to import variables list!</system:String>
+    <system:String x:Key="UnableToExportVariables">Unable to export variables!</system:String>
+    <system:String x:Key="VariablesWereImported">Variables were imported sucessfully! For apply changes press "Save".</system:String>
+    <system:String x:Key="VariablesWereNotImported">Variables were not imported! They are same.</system:String>
+    <system:String x:Key="ScriptActionList">Action list:</system:String>
+
+    <!--  Info lines states  -->
+    <system:String x:Key="LoadingSaveGame">Loading savegame...</system:String>
+    <system:String x:Key="SavingSaveGame">Saving savegame...</system:String>
+    <system:String x:Key="ImportingVariables">Importing variables...</system:String>
+    <system:String x:Key="ExportingVariables">Exporting variables...</system:String>
+    <system:String x:Key="BackupCreated">Backup was sucessfully created!</system:String>
+    <system:String x:Key="SavedSucessfully">Savegame was sucessfully saved!</system:String>
+    <system:String x:Key="UnableToLoadSavegame">Could not load savegame!</system:String>
+    <system:String x:Key="NoNeedToSave">Saving is not neeeded. The file was not modified.</system:String>
+    <system:String x:Key="VariablesExportedSucessfully">Variables were sucessfully exported!</system:String>
+
+    <!-- FP1.2: Daedalus Visualizer Convenience Features -->
+    <system:String x:Key="DaedalusGlobalSearchHint">Instant search: Quest (MIS_), NPC, Dialog (DIA_), Journal... (Ctrl+F)</system:String>
+    <system:String x:Key="DaedalusGlobalSearchNoMatches">No matches found.</system:String>
+    <system:String x:Key="DaedalusGlobalSearchPrev">Previous match</system:String>
+    <system:String x:Key="DaedalusGlobalSearchNext">Next match</system:String>
+    <system:String x:Key="DaedalusGlobalSearchCountFormat">{0} / {1}</system:String>
+    <system:String x:Key="DaedalusContextFocusCenter">Focus as graph center</system:String>
+
+    <system:String x:Key="DaedalusToggleCodePreview">Code Preview</system:String>
+    <system:String x:Key="DaedalusCodePreviewTitle">Daedalus Code Preview</system:String>
+    <system:String x:Key="DaedalusCodePreviewEmpty">Select a node in the graph to view its decompiled Daedalus source code.</system:String>
+    <system:String x:Key="DaedalusCodePreviewInlineLive">Inline live values</system:String>
+    <system:String x:Key="DaedalusCodePreviewCopy">Copy code</system:String>
+    <system:String x:Key="DaedalusCodePreviewCopied">Code copied to clipboard.</system:String>
+    <system:String x:Key="DaedalusCodePreviewLiveVarsTitle">Variables in Code</system:String>
+    <system:String x:Key="DaedalusCodePreviewNoLiveVars">No savegame variables referenced in this section.</system:String>
+    <system:String x:Key="DaedalusCodePreviewNoSaveLoaded">No save loaded</system:String>
+    <system:String x:Key="DaedalusContextShowCode">Show Code Preview</system:String>
+
+    <system:String x:Key="ContextBacktrackVariable">Who sets / reads this? (Backtracking)</system:String>
+    <system:String x:Key="DaedalusTabInspector">Inspector</system:String>
+    <system:String x:Key="DaedalusTabReferences">References</system:String>
+    <system:String x:Key="DaedalusBacktrackAction">Who sets / reads this?</system:String>
+    <system:String x:Key="DaedalusBacktrackTitleFormat">Backtracking: {0}</system:String>
+    <system:String x:Key="DaedalusBacktrackWritesHeader">Writes (=)</system:String>
+    <system:String x:Key="DaedalusBacktrackReadsHeader">Reads (if / Conditions)</system:String>
+    <system:String x:Key="DaedalusBacktrackEmpty">Use &quot;Who sets / reads this?&quot; on any variable in the Save Editor, graph, or code preview.</system:String>
+    <system:String x:Key="DaedalusBacktrackNoneForSymbol">No writes or reads found for &apos;{0}&apos; in the loaded scripts.</system:String>
+    <system:String x:Key="DaedalusBacktrackNoWrites">No writes found.</system:String>
+    <system:String x:Key="DaedalusBacktrackNoReads">No reads found.</system:String>
+    <system:String x:Key="DaedalusBacktrackJumpTooltip">Jump to node in graph &amp; show code</system:String>
+    <system:String x:Key="DaedalusPendingBacktrackHint">Load a GOTHIC.DAT, a .MOD/.VDF archive, or a .d scripts folder to backtrack &apos;{0}&apos;.</system:String>
+    <system:String x:Key="DaedalusBacktrackStandaloneFunc">Helper Function</system:String>
+
+    <system:String x:Key="DaedalusExportButton">Export .d</system:String>
+    <system:String x:Key="DaedalusExportTooltip">Export decompiled GOTHIC.DAT scripts as a compilable .d folder tree</system:String>
+    <system:String x:Key="DaedalusExportOnlyBinaryTooltip">Available only when a GOTHIC.DAT or .MOD/.VDF archive is loaded.</system:String>
+    <system:String x:Key="DaedalusExportDialogTitle">Export Daedalus Scripts (.d)</system:String>
+    <system:String x:Key="DaedalusExportTargetFolder">Target Folder</system:String>
+    <system:String x:Key="DaedalusExportEncodingLabel">Output Encoding</system:String>
+    <system:String x:Key="DaedalusExportEncodingUtf8">UTF-8 (Modern / Cross-Platform)</system:String>
+    <system:String x:Key="DaedalusExportGenerateGothicSrc">Generate Gothic.src project file (for Gothic Sourcer)</system:String>
+    <system:String x:Key="DaedalusExportGroupDialogsByNpc">Group dialogs per NPC in Story\Dialoge\DIA_*.d</system:String>
+    <system:String x:Key="DaedalusExportIncludeExternals">Save engine externals reference in _Intern\Externals.d</system:String>
+    <system:String x:Key="DaedalusExportStartButton">Export</system:String>
+    <system:String x:Key="DaedalusExporting">Decompiling &amp; exporting .d files...</system:String>
+    <system:String x:Key="DaedalusExportSuccessFormat">Successfully exported {0} .d files to &apos;{1}&apos; ({2:F0} ms).</system:String>
+    <system:String x:Key="DaedalusExportOpenFolderPrompt">Export complete! Would you like to open the output folder in Explorer?</system:String>
+    <system:String x:Key="DaedalusExportError">Failed to export .d scripts:</system:String>
+</ResourceDictionary>

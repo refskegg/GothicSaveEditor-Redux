@@ -1,8 +1,8 @@
 <div align="center">
 
-# GothicSaveEditor Redux v1.0.0
+# GothicSaveEditor Redux v1.1.0
 
-**Ein moderner, hochperformanter Savegame-Editor für Gothic 1, Gothic 2 (Die Nacht des Raben) und umfangreiche Mods wie Odyssee.**
+**Ein moderner, hochperformanter Savegame-Editor, Diff-Analyzer und Daedalus-Skript-Visualizer für Gothic 1, Gothic 2 (Die Nacht des Raben) und umfangreiche Mods wie Odyssee.**
 
 [![English](https://img.shields.io/badge/Language-English-4B5563?style=for-the-badge)](README.md)
 [![Deutsch](https://img.shields.io/badge/Sprache-Deutsch-2563EB?style=for-the-badge)](README_DE.md)
@@ -36,6 +36,15 @@ Der klassische GothicSaveEditor war über viele Jahre ein unverzichtbares Werkze
 
 ## Highlights & Features
 
+- **Save Diff & 1-Klick-Revert (`v1.1.0`)**
+  - Vergleicht zwei `SAVEDAT.SAV`-Dateien in Millisekunden, filtert Engine-/Mod-Noise per Regex, gruppiert `aivar`-Arrays und setzt Änderungen per 1-Klick im Speicher oder direkt auf Disk (inkl. Pflicht-Backup) zurück.
+- **Daedalus Skript- & Quest-Visualizer (`v1.1.0`)**
+  - Integrierter Binär-Decompiler für `GOTHIC.DAT`, `.MOD` und `.VDF` (kein externer GothicSourcer mehr nötig) sowie fehlertoleranter `.d`-Parser, interaktiver Pan/Zoom-Graph (`C_INFO`, `MIS_`, `C_NPC`, `C_Item`, `Log_CreateTopic`, `B_LogEntry`) und echte Live-Statusfarben aus dem Spielstand (erledigt, aktiv/offen, gescheitert, gesperrt inkl. Voraussetzungen-Auswertung).
+  - **Visualizer-Komfortfunktionen (`FP1.2`):** Globale Sofort-Suche (`Strg+F`) mit ZenGin-Diakritika-Toleranz & Auto-Center/Zoom, einklappbare Daedalus-Code-Vorschau mit Inline-Live-Werten aus dem Spielstand, Variable-Backtracking (*„Wer setzt / liest das?“* über Dialoge, Choices & Hilfsfunktionen inkl. 1-Klick-Sprung aus Save Editor, Save Diff & Graph) sowie kompilierfähiger `.d`- & `Gothic.src`-Export mit wählbarem Zeichensatz.
+- **Nicht-blockierender GitHub-Update-Checker (`v1.1.0`)**
+  - Verzögerte Hintergrundprüfung gegen GitHub Releases mit dezentem Status-Badge am „Über“-Button (ohne Start-Popup) sowie manueller Prüfung und direktem Release-Link im „Über“-Fenster.
+- **4 Sprachen & ZenGin-Codepages (`DE / EN / PL / RU`)**
+  - Vollständige polnische Lokalisierung (`pl-PL`, Windows-1250) neben Deutsch, Englisch und Russisch.
 - **Strukturierter `BinSafeReader` (.NET 10 / AnyCPU 64-Bit)**
   - Thread-sicherer, typgesteuerter Parser für das ZenGin-`BIN_SAFE`-Format (`SAVEDAT.SAV`) auf Basis von `ReadOnlySpan<byte>`.
   - Behebt Array-Index-Verschiebungen, Header-Fehlinterpretationen sowie `OverflowException`-Abstürze bei großen Mod-Spielständen (z. B. Odyssee mit 40.000–100.000+ Variablen).
