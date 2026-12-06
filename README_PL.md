@@ -8,7 +8,7 @@
 [![Deutsch](https://img.shields.io/badge/Sprache-Deutsch-4B5563?style=for-the-badge)](README_DE.md)
 [![Polski](https://img.shields.io/badge/Język-Polski-2563EB?style=for-the-badge)](README_PL.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-4B5563?style=for-the-badge)](README_RU.md)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-16A34A?style=for-the-badge)](LICENSE.md)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-16A34A?style=for-the-badge)](LICENSE)
 
 </div>
 
@@ -96,7 +96,7 @@ dotnet run --project src/GSE.Desktop/GSE.Desktop.csproj
 
 ## Licencja i podziękowania
 
-- **Licencja:** **GothicSaveEditor Redux** (v1.0.0+) jest udostępniany na licencji **GNU General Public License v3.0 (GNU GPLv3)** — zobacz [`LICENSE.md`](LICENSE.md).
+- **Licencja:** **GothicSaveEditor Redux** (v1.0.0+) jest udostępniany na licencji **GNU General Public License v3.0 (GNU GPLv3)** — zobacz [`LICENSE`](LICENSE).
 - **Podziękowania:** Oparty na oryginalnym forku **GothicSaveEditor** autorstwa **Flycrafting** (2019, licencja MIT; pierwotny autor: **RightMAN**).
 
 ## Rozwój i przejrzystość
