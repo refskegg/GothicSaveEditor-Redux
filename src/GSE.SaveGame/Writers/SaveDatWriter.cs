@@ -9,17 +9,11 @@ namespace GSE.SaveGame.Writers;
 /// </summary>
 public sealed class SaveDatWriter : ISaveGameWriter
 {
-    void ISaveGameWriter.Save(
-        Primitives.SaveGame saveGame,
-        string? destinationPath,
-        IProgress<double>? progress,
-        bool resetModifiedFlags) => Save(saveGame, destinationPath, progress, resetModifiedFlags);
-
-    public static void Save(
+    public void Save(
         Primitives.SaveGame saveGame,
         string? destinationPath = null,
         IProgress<double>? progress = null,
-        bool resetModifiedFlags = true)
+        bool resetModifiedFlags = true) 
     {
         string sourcePath = saveGame.FilePath;
         string targetPath = string.IsNullOrWhiteSpace(destinationPath) ? sourcePath : destinationPath;

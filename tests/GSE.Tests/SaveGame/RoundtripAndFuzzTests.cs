@@ -52,8 +52,8 @@ public class RoundtripAndFuzzTests : IDisposable
         string tempFile = CopyOdysseeSaveToTemp();
         byte[] originalHash = SHA256.HashData(File.ReadAllBytes(tempFile));
 
-        var saveGame = BinSafeReader.ReadSaveGame(tempFile);
-        SaveDatWriter.Save(saveGame);
+        var saveGame = ReaderFactory.ReadSaveGame(tempFile);
+        WriterFactory.Save(saveGame);
 
         byte[] afterHash = SHA256.HashData(File.ReadAllBytes(tempFile));
         Assert.Equal(originalHash, afterHash);
@@ -70,7 +70,7 @@ public class RoundtripAndFuzzTests : IDisposable
         string tempFile = CopyOdysseeSaveToTemp();
         byte[] originalBytes = File.ReadAllBytes(tempFile);
 
-        var saveGame = BinSafeReader.ReadSaveGame(tempFile);
+        var saveGame = ReaderFactory.ReadSaveGame(tempFile);
 
         var scalar = saveGame.VariablesList.First(v => !v.FullName.Contains('['));
         var arrayElem = saveGame.VariablesList.First(v => v.FullName.EndsWith("[1]", StringComparison.Ordinal));
@@ -81,7 +81,7 @@ public class RoundtripAndFuzzTests : IDisposable
         scalar.Value = newScalarVal;
         arrayElem.Value = newArrayVal;
 
-        SaveDatWriter.Save(saveGame);
+        WriterFactory.Save(saveGame);
 
         byte[] newBytes = File.ReadAllBytes(tempFile);
         Assert.Equal(originalBytes.Length, newBytes.Length);
@@ -105,7 +105,7 @@ public class RoundtripAndFuzzTests : IDisposable
         Assert.Equal(newArrayVal, BinaryPrimitives.ReadInt32LittleEndian(newBytes.AsSpan(arrayElem.Position, 4)));
 
         // Reload and verify
-        var reloaded = BinSafeReader.ReadSaveGame(tempFile);
+        var reloaded = ReaderFactory.ReadSaveGame(tempFile);
         Assert.Equal(newScalarVal, reloaded.VariablesList.First(v => v.FullName == scalar.FullName).Value);
         Assert.Equal(newArrayVal, reloaded.VariablesList.First(v => v.FullName == arrayElem.FullName).Value);
     }
@@ -119,7 +119,7 @@ public class RoundtripAndFuzzTests : IDisposable
         if (!File.Exists(src)) return;
 
         string tempFile = CopyOdysseeSaveToTemp();
-        var saveGame = BinSafeReader.ReadSaveGame(tempFile);
+        var saveGame = ReaderFactory.ReadSaveGame(tempFile);
 
         // Modify a byte externally
         using (var fs = new FileStream(tempFile, FileMode.Open, FileAccess.ReadWrite))
@@ -130,7 +130,7 @@ public class RoundtripAndFuzzTests : IDisposable
             fs.WriteByte((byte)(b ^ 0xFF));
         }
 
-        Assert.Throws<IOException>(() => SaveDatWriter.Save(saveGame));
+        Assert.Throws<IOException>(() => WriterFactory.Save(saveGame));
     }
 
     [Theory]
@@ -303,13 +303,13 @@ public class RoundtripAndFuzzTests : IDisposable
         File.WriteAllBytes(filePath, data);
 
         // Load, change MIS_ARREST from 1 -> 3, save
-        var saveGame = BinSafeReader.ReadSaveGame(filePath);
+        var saveGame = ReaderFactory.ReadSaveGame(filePath);
         var misArrest = saveGame.VariablesList.Single(v => v.FullName == "MIS_ARREST");
         Assert.Equal(1, misArrest.Value);
         Assert.Equal(misArrestValueOffset, misArrest.Position);
 
         misArrest.Value = 3;
-        SaveDatWriter.Save(saveGame, resetModifiedFlags: false);
+        WriterFactory.Save(saveGame, resetModifiedFlags: false);
 
         byte[] after = File.ReadAllBytes(filePath);
         Assert.Equal(data.Length, after.Length);
@@ -324,7 +324,7 @@ public class RoundtripAndFuzzTests : IDisposable
         }
 
         // Reload and verify
-        var reloaded = BinSafeReader.ReadSaveGame(filePath);
+        var reloaded = ReaderFactory.ReadSaveGame(filePath);
         Assert.Equal(3, reloaded.VariablesList.Single(v => v.FullName == "MIS_ARREST").Value);
         Assert.Equal(42, reloaded.VariablesList.Single(v => v.FullName == "TEST_COUNTER").Value);
     }

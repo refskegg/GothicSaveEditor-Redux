@@ -63,7 +63,7 @@ public class SnapshotTests
         var legacyVars = LegacyReferenceReader.Read(savePath, sort: false)
             .ToDictionary(v => (v.FullName, v.Position));
 
-        var saveGame = BinSafeReader.ReadSaveGame(savePath);
+        var saveGame = ReaderFactory.ReadSaveGame(savePath);
         byte[] rawBytes = File.ReadAllBytes(savePath);
 
         Assert.NotEmpty(saveGame.VariablesList);

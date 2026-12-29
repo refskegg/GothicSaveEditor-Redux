@@ -71,7 +71,7 @@ public sealed class SaveRevertService : ISaveRevertService
             progress?.Report(0.1);
 
             var encoding = EncodingHelper.GetEncoding(codePage);
-            var saveGame = BinSafeReader.ReadSaveGame(targetSavePath, encoding, cancellationToken: ct);
+            var saveGame = ReaderFactory.ReadSaveGame(targetSavePath, encoding, cancellationToken: ct);
             progress?.Report(0.4);
 
             var inMemoryResult = RevertInMemory(saveGame, entryList);
@@ -88,7 +88,7 @@ public sealed class SaveRevertService : ISaveRevertService
             }
             progress?.Report(0.6);
 
-            SaveDatWriter.Save(
+            WriterFactory.Save(
                 saveGame,
                 progress: progress is null ? null : new Progress<double>(p => progress.Report(0.6 + p * 0.4)));
 

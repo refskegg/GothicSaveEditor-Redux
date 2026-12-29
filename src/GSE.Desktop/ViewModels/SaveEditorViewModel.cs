@@ -420,7 +420,7 @@ namespace GSE.Desktop.ViewModels
             try
             {
                 var encoding = EncodingHelper.GetEncoding(Options.CodePage);
-                var saveGame = await Task.Run(() => BinSafeReader.ReadSaveGame(saveGamePath, encoding, progress, ct), ct);
+                var saveGame = await Task.Run(() => ReaderFactory.ReadSaveGame(saveGamePath, encoding, progress, ct), ct);
 
                 UnsubscribeVariables(_openedSaveGame?.VariablesList);
                 _openedSaveGame = saveGame;

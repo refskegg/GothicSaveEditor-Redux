@@ -51,13 +51,13 @@ public sealed class SaveDiffEngine : ISaveDiffEngine
             }
         }
 
-        var taskA = Task.Run(() => BinSafeReader.ReadSaveGame(
+        var taskA = Task.Run(() => ReaderFactory.ReadSaveGame(
             pathA,
             encoding,
             new Progress<double>(p => { progA = p; ReportLoadProgress(); }),
             ct), ct);
 
-        var taskB = Task.Run(() => BinSafeReader.ReadSaveGame(
+        var taskB = Task.Run(() => ReaderFactory.ReadSaveGame(
             pathB,
             encoding,
             new Progress<double>(p => { progB = p; ReportLoadProgress(); }),

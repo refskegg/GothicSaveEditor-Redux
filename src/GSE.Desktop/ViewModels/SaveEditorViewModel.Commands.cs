@@ -125,7 +125,7 @@ namespace GSE.Desktop.ViewModels
                     }
                 }
 
-                await Task.Run(() => SaveDatWriter.Save(saveGame, progress: progress, resetModifiedFlags: false));
+                await Task.Run(() => WriterFactory.Save(saveGame, progress: progress, resetModifiedFlags: false));
                 foreach (var variable in saveGame.VariablesList)
                 {
                     if (variable.Modified)
@@ -164,7 +164,7 @@ namespace GSE.Desktop.ViewModels
 
             try
             {
-                await Task.Run(() => SaveDatWriter.Save(saveGame, destinationPath: path, progress: progress));
+                await Task.Run(() => WriterFactory.Save(saveGame, destinationPath: path, progress: progress));
                 SetDynamicInfo("SavedSucessfully", setToPath: true);
             }
             catch (IOException ex) when (ex.HResult == -2147024864)

@@ -64,15 +64,15 @@ public class SaveRevertServiceTests : IDisposable
         byte[] origSha = SHA256.HashData(File.ReadAllBytes(targetPath));
 
         // Modify first variable on disk
-        var saveA = BinSafeReader.ReadSaveGame(origPath);
-        var saveB = BinSafeReader.ReadSaveGame(targetPath);
+        var saveA = ReaderFactory.ReadSaveGame(origPath);
+        var saveB = ReaderFactory.ReadSaveGame(targetPath);
         saveB.VariablesList[0].Value = saveB.VariablesList[0].Value + 42;
-        SaveDatWriter.Save(saveB);
+        WriterFactory.Save(saveB);
 
         Assert.NotEqual(origSha, SHA256.HashData(File.ReadAllBytes(targetPath)));
 
         var diffEngine = new SaveDiffEngine();
-        var diff = await diffEngine.CompareAsync(saveA, BinSafeReader.ReadSaveGame(targetPath));
+        var diff = await diffEngine.CompareAsync(saveA, ReaderFactory.ReadSaveGame(targetPath));
         Assert.NotEmpty(diff.Entries);
 
         string backupsRoot = Path.Combine(_tempDir, "Backups");

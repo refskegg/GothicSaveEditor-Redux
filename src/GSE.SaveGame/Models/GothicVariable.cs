@@ -29,7 +29,7 @@ public class GothicVariable : IComparable<GothicVariable>, IComparable, INotifyP
 
     public bool Modified { get; private set; }
 
-    public int Position { get; }
+    public int Position { get; internal set; }
 
     public int? ArrayIndex { get; }
 

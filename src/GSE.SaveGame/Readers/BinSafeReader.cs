@@ -20,16 +20,6 @@ public sealed class BinSafeReader : ISaveGameReader
         Variables
     }
 
-    public static Primitives.SaveGame ReadSaveGame(
-        string path,
-        System.Text.Encoding? encoding = null,
-        IProgress<double>? progress = null,
-        CancellationToken cancellationToken = default)
-    {
-        var reader = new BinSafeReader();
-        return reader.Read(path, encoding, progress, cancellationToken);
-    }
-
     public Primitives.SaveGame Read(
         string path,
         System.Text.Encoding? encoding = null,
