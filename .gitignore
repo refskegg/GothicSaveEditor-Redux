@@ -41,6 +41,10 @@ Thumbs.db
 
 # Local Test Savegames & Analysis
 TestData/
+test-fixtures/
 Planning/
 Prompt/
+
+# Project Status
+STATUS.md
 

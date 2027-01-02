@@ -540,6 +540,7 @@ public sealed class DaedalusDecompiledCodeBuilder
             result[0] = ResolveSymbolNameByIndex(symbols, args[0], DaedalusSymbolType.Instance) ?? result[0];
         }
         else if ((fnName.Equals("Log_CreateTopic", StringComparison.OrdinalIgnoreCase) ||
+                  fnName.Equals("Log_SetTopicStatus", StringComparison.OrdinalIgnoreCase) ||
                   fnName.Equals("B_LogEntry", StringComparison.OrdinalIgnoreCase) ||
                   fnName.Equals("Log_AddEntry", StringComparison.OrdinalIgnoreCase)) && args.Length >= 1)
         {

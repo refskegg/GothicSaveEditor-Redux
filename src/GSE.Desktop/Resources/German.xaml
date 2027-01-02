@@ -53,7 +53,7 @@
     <system:String x:Key="Cancel">Abbrechen</system:String>
 
     <system:String x:Key="FilterCategoryAll">Alle Kategorien</system:String>
-    <system:String x:Key="FilterCategoryQuests">Quests (MIS_)</system:String>
+    <system:String x:Key="FilterCategoryQuests">Quests &amp; Story</system:String>
     <system:String x:Key="FilterCategoryDialogs">Dialoge (DIA_)</system:String>
     <system:String x:Key="FilterCategoryDefeated">Besiegte Gegner (_ISDEAD)</system:String>
     <system:String x:Key="FilterCategoryModified">Nur Geänderte</system:String>
@@ -94,7 +94,7 @@
     <system:String x:Key="DiffCompare">Vergleichen</system:String>
     <system:String x:Key="DiffExport">Diff exportieren</system:String>
     <system:String x:Key="DiffFilterCategoryAll">Alle Kategorien</system:String>
-    <system:String x:Key="DiffFilterCategoryQuest">Quests (MIS_)</system:String>
+    <system:String x:Key="DiffFilterCategoryQuest">Quests &amp; Story</system:String>
     <system:String x:Key="DiffFilterCategoryDialog">Dialoge (DIA_)</system:String>
     <system:String x:Key="DiffFilterCategoryDefeated">Besiegte (_ISDEAD)</system:String>
     <system:String x:Key="DiffFilterCategoryAiVar">AI-Variablen / Arrays</system:String>
@@ -141,7 +141,7 @@
     <system:String x:Key="DaedalusZoomIn">Vergrößern</system:String>
     <system:String x:Key="DaedalusDepthLabel">Tiefe:</system:String>
     <system:String x:Key="DaedalusExplorerSearchHint">Symbole suchen...</system:String>
-    <system:String x:Key="DaedalusCatQuests">Quests (MIS_)</system:String>
+    <system:String x:Key="DaedalusCatQuests">Quests &amp; Story</system:String>
     <system:String x:Key="DaedalusCatNpcs">NPCs</system:String>
     <system:String x:Key="DaedalusCatDialogs">Dialoge (C_INFO)</system:String>
     <system:String x:Key="DaedalusCatLogTopics">Tagebuch-Themen</system:String>
@@ -235,7 +235,7 @@
     <system:String x:Key="VariablesExportedSucessfully">Variablen wurden erfolgreich exportiert!</system:String>
 
     <!-- FP1.2: Daedalus Visualizer Komfortfunktionen -->
-    <system:String x:Key="DaedalusGlobalSearchHint">Sofort-Suche: Quest (MIS_), NPC, Dialog (DIA_), Tagebuch... (Strg+F)</system:String>
+    <system:String x:Key="DaedalusGlobalSearchHint">Sofort-Suche: Quest/Story, NPC, Dialog (DIA_), Tagebuch... (Strg+F)</system:String>
     <system:String x:Key="DaedalusGlobalSearchNoMatches">Keine Treffer gefunden.</system:String>
     <system:String x:Key="DaedalusGlobalSearchPrev">Vorheriger Treffer</system:String>
     <system:String x:Key="DaedalusGlobalSearchNext">Nächster Treffer</system:String>
@@ -283,4 +283,11 @@
     <system:String x:Key="DaedalusExportSuccessFormat">{0} .d-Dateien erfolgreich nach „{1}“ exportiert ({2:F0} ms).</system:String>
     <system:String x:Key="DaedalusExportOpenFolderPrompt">Export abgeschlossen! Möchtest du den Zielordner im Explorer öffnen?</system:String>
     <system:String x:Key="DaedalusExportError">Fehler beim Exportieren der .d-Skripte:</system:String>
+
+    <!-- BF1: Zweistufige Quest-Erkennung -->
+    <system:String x:Key="SaveEditorQuestHintHeuristic">Heuristik-Modus aktiv: Lade eine GOTHIC.DAT oder .MOD, um auch mod-spezifische Quest-Variablen ohne MIS_-Präfix automatisch anhand der Skripte freizuschalten.</system:String>
+    <system:String x:Key="SaveEditorQuestHintActiveFormat">Skript-Analyse aktiv: {0} Quest- &amp; Story-Variablen aus „{1}“ erkannt.</system:String>
+    <system:String x:Key="SaveEditorQuestHintOpenDatButton">GOTHIC.DAT / .MOD laden</system:String>
+    <system:String x:Key="SaveEditorQuestHintOpenVisualizerButton">Visualizer</system:String>
+    <system:String x:Key="SaveEditorQuestHintOpenVisualizerTooltip">Zum Daedalus Visualizer wechseln</system:String>
 </ResourceDictionary>

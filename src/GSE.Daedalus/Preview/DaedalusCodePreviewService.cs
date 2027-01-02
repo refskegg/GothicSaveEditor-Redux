@@ -25,7 +25,8 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
     public DaedalusNodeCodePreview BuildPreview(
         DaedalusParseResult parseResult,
         DaedalusGraphNode node,
-        ISaveVariableStateProvider? saveState = null)
+        ISaveVariableStateProvider? saveState = null,
+        IReadOnlySet<string>? knownQuestVariables = null)
     {
         ArgumentNullException.ThrowIfNull(parseResult);
         ArgumentNullException.ThrowIfNull(node);
@@ -41,24 +42,24 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         switch (node.Kind)
         {
             case DaedalusNodeKind.Dialog:
-                BuildDialogSections(parseResult, node, topicTitleToKey, saveState, sections, ref headerTitle);
+                BuildDialogSections(parseResult, node, topicTitleToKey, saveState, knownQuestVariables, sections, ref headerTitle);
                 break;
 
             case DaedalusNodeKind.Quest:
             case DaedalusNodeKind.Variable:
-                BuildVariableSections(parseResult, node, saveState, sections);
+                BuildVariableSections(parseResult, node, saveState, knownQuestVariables, sections);
                 break;
 
             case DaedalusNodeKind.Npc:
-                BuildNpcSections(parseResult, node, topicTitleToKey, saveState, sections, ref headerTitle);
+                BuildNpcSections(parseResult, node, topicTitleToKey, saveState, knownQuestVariables, sections, ref headerTitle);
                 break;
 
             case DaedalusNodeKind.Item:
-                BuildItemSections(parseResult, node, topicTitleToKey, saveState, sections, ref headerTitle);
+                BuildItemSections(parseResult, node, topicTitleToKey, saveState, knownQuestVariables, sections, ref headerTitle);
                 break;
 
             case DaedalusNodeKind.LogTopic:
-                BuildLogTopicSections(parseResult, node, saveState, sections, ref headerTitle);
+                BuildLogTopicSections(parseResult, node, saveState, knownQuestVariables, sections, ref headerTitle);
                 break;
         }
 
@@ -69,7 +70,8 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
     public DaedalusNodeCodePreview BuildFunctionPreview(
         DaedalusParseResult parseResult,
         string functionName,
-        ISaveVariableStateProvider? saveState = null)
+        ISaveVariableStateProvider? saveState = null,
+        IReadOnlySet<string>? knownQuestVariables = null)
     {
         ArgumentNullException.ThrowIfNull(parseResult);
         ArgumentException.ThrowIfNullOrWhiteSpace(functionName);
@@ -81,7 +83,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         {
             sourceOrigin = $"{Path.GetFileName(fn.Location.FilePath)}:{fn.Location.Line}";
             string code = FormatFunctionDecl(fn);
-            sections.Add(CreateSection($"func {fn.Name}", fn.Name, code, fn.Location, parseResult, saveState));
+            sections.Add(CreateSection($"func {fn.Name}", fn.Name, code, fn.Location, parseResult, saveState, knownQuestVariables));
         }
 
         IReadOnlyList<DaedalusLiveVariableAnnotation> allVars = MergeAllVariables(sections);
@@ -93,6 +95,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         DaedalusGraphNode node,
         IReadOnlyDictionary<string, string> topicTitleToKey,
         ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables,
         List<DaedalusCodePreviewSection> sections,
         ref string headerTitle)
     {
@@ -114,7 +117,8 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
             instCode,
             dlg.Location,
             parseResult,
-            saveState));
+            saveState,
+            knownQuestVariables));
 
         // 2. Condition
         if (!string.IsNullOrWhiteSpace(dlg.ConditionFuncName) &&
@@ -126,7 +130,8 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
                 FormatFunctionDecl(condFn),
                 condFn.Location,
                 parseResult,
-                saveState));
+                saveState,
+                knownQuestVariables));
         }
 
         // 3. Information + transitive Info_AddChoice
@@ -139,10 +144,11 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
                 FormatFunctionDecl(infoFn),
                 infoFn.Location,
                 parseResult,
-                saveState));
+                saveState,
+                knownQuestVariables));
 
             var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { infoFn.Name };
-            AppendChoiceSections(parseResult, infoFn, visited, 0, saveState, sections);
+            AppendChoiceSections(parseResult, infoFn, visited, 0, saveState, knownQuestVariables, sections);
         }
     }
 
@@ -152,6 +158,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         HashSet<string> visited,
         int depth,
         ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables,
         List<DaedalusCodePreviewSection> sections)
     {
         if (depth >= MaxChoiceDepth)
@@ -172,9 +179,10 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
                         FormatFunctionDecl(choiceFn),
                         choiceFn.Location,
                         parseResult,
-                        saveState));
+                        saveState,
+                        knownQuestVariables));
 
-                    AppendChoiceSections(parseResult, choiceFn, visited, depth + 1, saveState, sections);
+                    AppendChoiceSections(parseResult, choiceFn, visited, depth + 1, saveState, knownQuestVariables, sections);
                 }
             }
         }
@@ -184,6 +192,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         DaedalusParseResult parseResult,
         DaedalusGraphNode node,
         ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables,
         List<DaedalusCodePreviewSection> sections)
     {
         string varName = node.LinkedSaveVariableName ?? node.Label;
@@ -193,12 +202,12 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         {
             string arr = varDecl.ArraySize is > 1 ? $"[{varDecl.ArraySize.Value}]" : string.Empty;
             string declCode = $"var {varDecl.ValueType} {varDecl.Name}{arr};";
-            sections.Add(CreateSection($"var {varDecl.Name}", varDecl.Name, declCode, varDecl.Location, parseResult, saveState));
+            sections.Add(CreateSection($"var {varDecl.Name}", varDecl.Name, declCode, varDecl.Location, parseResult, saveState, knownQuestVariables));
         }
         else
         {
             string declCode = $"var int {varName};";
-            sections.Add(CreateSection($"var {varName}", varName, declCode, node.Location, parseResult, saveState));
+            sections.Add(CreateSection($"var {varName}", varName, declCode, node.Location, parseResult, saveState, knownQuestVariables));
         }
 
         // 2. Up to 5 referencing functions
@@ -221,7 +230,8 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
                     FormatFunctionDecl(fn),
                     fn.Location,
                     parseResult,
-                    saveState));
+                    saveState,
+                    knownQuestVariables));
             }
         }
     }
@@ -231,6 +241,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         DaedalusGraphNode node,
         IReadOnlyDictionary<string, string> topicTitleToKey,
         ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables,
         List<DaedalusCodePreviewSection> sections,
         ref string headerTitle)
     {
@@ -245,7 +256,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         string code = TryFormatBinaryInstance(parseResult, npc.InstanceName, topicTitleToKey)
                       ?? ReconstructNpcInstance(npc);
 
-        sections.Add(CreateSection($"instance {npc.InstanceName}", npc.InstanceName, code, npc.Location, parseResult, saveState));
+        sections.Add(CreateSection($"instance {npc.InstanceName}", npc.InstanceName, code, npc.Location, parseResult, saveState, knownQuestVariables));
     }
 
     private void BuildItemSections(
@@ -253,6 +264,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         DaedalusGraphNode node,
         IReadOnlyDictionary<string, string> topicTitleToKey,
         ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables,
         List<DaedalusCodePreviewSection> sections,
         ref string headerTitle)
     {
@@ -267,13 +279,14 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         string code = TryFormatBinaryInstance(parseResult, item.InstanceName, topicTitleToKey)
                       ?? ReconstructItemInstance(item);
 
-        sections.Add(CreateSection($"instance {item.InstanceName}", item.InstanceName, code, item.Location, parseResult, saveState));
+        sections.Add(CreateSection($"instance {item.InstanceName}", item.InstanceName, code, item.Location, parseResult, saveState, knownQuestVariables));
     }
 
     private void BuildLogTopicSections(
         DaedalusParseResult parseResult,
         DaedalusGraphNode node,
         ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables,
         List<DaedalusCodePreviewSection> sections,
         ref string headerTitle)
     {
@@ -302,7 +315,7 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
             }
         }
 
-        sections.Add(CreateSection(topic.TopicKey, topic.TopicKey, sb.ToString().TrimEnd(), topic.Location, parseResult, saveState));
+        sections.Add(CreateSection(topic.TopicKey, topic.TopicKey, sb.ToString().TrimEnd(), topic.Location, parseResult, saveState, knownQuestVariables));
     }
 
     private string? TryFormatBinaryInstance(
@@ -388,9 +401,10 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
         string codeText,
         DaedalusSourceLocation? location,
         DaedalusParseResult parseResult,
-        ISaveVariableStateProvider? saveState)
+        ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables)
     {
-        List<DaedalusLiveVariableAnnotation> vars = ExtractVariables(codeText, parseResult, saveState);
+        List<DaedalusLiveVariableAnnotation> vars = ExtractVariables(codeText, parseResult, saveState, knownQuestVariables);
         var varLookup = vars.ToDictionary(v => v.VariableName, StringComparer.OrdinalIgnoreCase);
         string annotated = BuildAnnotatedCode(codeText, varLookup, saveState);
 
@@ -400,7 +414,8 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
     private List<DaedalusLiveVariableAnnotation> ExtractVariables(
         string codeText,
         DaedalusParseResult parseResult,
-        ISaveVariableStateProvider? saveState)
+        ISaveVariableStateProvider? saveState,
+        IReadOnlySet<string>? knownQuestVariables)
     {
         var result = new List<DaedalusLiveVariableAnnotation>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -424,21 +439,22 @@ public sealed class DaedalusCodePreviewService : IDaedalusCodePreviewService
 
             bool isKnownVar = parseResult.Variables.ContainsKey(tok.Text);
             bool isKnownDialog = parseResult.Dialogs.ContainsKey(tok.Text);
-            bool isQuestPrefix = tok.Text.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase);
+            bool isMisPrefix = tok.Text.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase);
+            bool isSemanticQuest = knownQuestVariables?.Contains(tok.Text) == true;
             bool isDialogPrefix = tok.Text.StartsWith("DIA_", StringComparison.OrdinalIgnoreCase);
             int saveVal = 0;
             bool existsInSave = hasActiveSave && saveState!.TryGetValue(tok.Text, out saveVal);
 
-            if (!isKnownVar && !isKnownDialog && !isQuestPrefix && !isDialogPrefix && !existsInSave)
+            if (!isKnownVar && !isKnownDialog && !isMisPrefix && !isSemanticQuest && !isDialogPrefix && !existsInSave)
                 continue;
 
             if (!seen.Add(tok.Text))
                 continue;
 
-            bool isQuest = isQuestPrefix;
+            bool isQuest = isMisPrefix || isSemanticQuest;
             bool isDialog = isKnownDialog || isDialogPrefix;
             int? currentVal = existsInSave ? saveVal : null;
-            string? semantic = ResolveSemanticLabel(currentVal, isQuest, isDialog);
+            string? semantic = ResolveSemanticLabel(currentVal, isMisPrefix, isDialog);
 
             result.Add(new DaedalusLiveVariableAnnotation(
                 tok.Text,

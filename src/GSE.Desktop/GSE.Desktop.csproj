@@ -18,9 +18,9 @@
     <AssemblyTitle>GothicSaveEditor Redux</AssemblyTitle>
     <Product>GothicSaveEditor Redux</Product>
     <Authors>GothicSaveEditor Redux</Authors>
-    <Version>1.1.0</Version>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.1.1</Version>
+    <AssemblyVersion>1.1.1.0</AssemblyVersion>
+    <FileVersion>1.1.1.0</FileVersion>
     <Description>Modernized Gothic 1/2 &amp; Mod Savegame Editor, Diff &amp; Daedalus Visualizer (.NET 10)</Description>
     <Copyright>Copyright © 2026 GothicSaveEditor Redux (based on GothicSaveEditor by Flycrafting)</Copyright>
   </PropertyGroup>

@@ -64,3 +64,34 @@ public sealed record LanguageChangedEvent(string LanguageName) : IGseEvent;
 public sealed record BacktrackVariableRequestEvent(
     string VariableName,
     bool SwitchToVisualizer = true) : IGseEvent;
+
+/// <summary>
+/// Read-only Bereitstellung semantisch erkannter Quest-/Story-Variablen aus aktuell
+/// geladenen Daedalus-Skripten (GOTHIC.DAT / .MOD / .VDF / .d-Ordner).
+/// Wird von GSE.Desktop implementiert und von GSE.SaveGame / SaveEditor / SaveDiff
+/// konsumiert, ohne dass GSE.SaveGame eine Abhängigkeit zu GSE.Daedalus benötigt.
+/// </summary>
+public interface IDaedalusQuestSymbolProvider
+{
+    bool HasLoadedScripts { get; }
+    string? LoadedScriptsSource { get; }
+    int QuestSymbolCount { get; }
+    bool IsQuestVariable(string variableName);
+    IReadOnlySet<string> GetQuestVariableNames();
+}
+
+/// <summary>
+/// Wird publiziert, sobald Daedalus-Skripte geladen oder entladen wurden und sich
+/// die Menge der semantisch erkannter Quest-Variablen geändert hat.
+/// </summary>
+public sealed record DaedalusQuestSymbolsChangedEvent(
+    string? SourcePath,
+    int QuestSymbolCount) : IGseEvent;
+
+/// <summary>
+/// Ermöglicht anderen Workspaces (z. B. dem Quest-Hinweisbanner im Save Editor),
+/// direkt das Öffnen einer GOTHIC.DAT / .MOD / .VDF-Datei im Daedalus-Loader anzustoßen.
+/// </summary>
+public sealed record OpenDaedalusScriptsRequestEvent(
+    bool PromptBinaryOrArchive = true,
+    bool SwitchToVisualizer = false) : IGseEvent;

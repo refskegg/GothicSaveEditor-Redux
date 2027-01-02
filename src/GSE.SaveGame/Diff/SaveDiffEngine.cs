@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using GSE.Core.Bridge;
 using GSE.Core.Encoding;
 using GSE.Core.ZenGin;
+using GSE.SaveGame.Filtering;
 using GSE.SaveGame.Models;
 using GSE.SaveGame.Readers;
 using NLog;
@@ -12,6 +14,12 @@ public sealed class SaveDiffEngine : ISaveDiffEngine
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(100);
+    private readonly IDaedalusQuestSymbolProvider? _questSymbolProvider;
+
+    public SaveDiffEngine(IDaedalusQuestSymbolProvider? questSymbolProvider = null)
+    {
+        _questSymbolProvider = questSymbolProvider;
+    }
 
     public Task<SaveDiffResult> CompareAsync(
         Primitives.SaveGame saveA,
@@ -103,6 +111,9 @@ public sealed class SaveDiffEngine : ISaveDiffEngine
         ct.ThrowIfCancellationRequested();
 
         var compiledNoise = CompileNoiseRegexes(config);
+        SaveGameQuestContext questContext = _questSymbolProvider?.HasLoadedScripts == true
+            ? SaveGameQuestContext.Empty
+            : SaveGameQuestContext.BuildFromVariables(saveA.VariablesList.Concat(saveB.VariablesList));
         var indexA = BuildIndex(saveA.VariablesList, out var arrayCountsA, ct);
         var indexB = BuildIndex(saveB.VariablesList, out var arrayCountsB, ct);
 
@@ -146,7 +157,7 @@ public sealed class SaveDiffEngine : ISaveDiffEngine
                     VariableName: varB.VariableName,
                     ArrayIndex: varB.ArrayIndex,
                     Kind: DiffChangeKind.Modified,
-                    Category: ClassifyVariable(varB),
+                    Category: ClassifyVariable(varB, questContext, _questSymbolProvider),
                     ValueA: varA.Value,
                     ValueB: varB.Value,
                     Delta: (long)varB.Value - varA.Value,
@@ -168,7 +179,7 @@ public sealed class SaveDiffEngine : ISaveDiffEngine
                     VariableName: varB.VariableName,
                     ArrayIndex: varB.ArrayIndex,
                     Kind: DiffChangeKind.Added,
-                    Category: ClassifyVariable(varB),
+                    Category: ClassifyVariable(varB, questContext, _questSymbolProvider),
                     ValueA: null,
                     ValueB: varB.Value,
                     Delta: null,
@@ -199,7 +210,7 @@ public sealed class SaveDiffEngine : ISaveDiffEngine
                     VariableName: varA.VariableName,
                     ArrayIndex: varA.ArrayIndex,
                     Kind: DiffChangeKind.Removed,
-                    Category: ClassifyVariable(varA),
+                    Category: ClassifyVariable(varA, questContext, _questSymbolProvider),
                     ValueA: varA.Value,
                     ValueB: null,
                     Delta: null,
@@ -342,9 +353,12 @@ public sealed class SaveDiffEngine : ISaveDiffEngine
         return false;
     }
 
-    public static DiffVariableCategory ClassifyVariable(GothicVariable variable)
+    public static DiffVariableCategory ClassifyVariable(
+        GothicVariable variable,
+        SaveGameQuestContext? questContext = null,
+        IDaedalusQuestSymbolProvider? questSymbolProvider = null)
     {
-        if (variable.VariableName.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase))
+        if (QuestVariableClassifier.IsQuestVariable(variable, questContext, questSymbolProvider))
             return DiffVariableCategory.Quest;
 
         if (variable.VariableName.StartsWith("DIA_", StringComparison.OrdinalIgnoreCase))

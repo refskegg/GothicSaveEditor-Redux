@@ -21,6 +21,7 @@ using GSE.Daedalus.Graph;
 using GSE.Daedalus.Layout;
 using GSE.Daedalus.Preview;
 using GSE.Daedalus.Search;
+using GSE.Desktop.Bridge;
 using GSE.Desktop.Services;
 using NLog;
 
@@ -51,6 +52,7 @@ namespace GSE.Desktop.ViewModels
 
         private readonly IGseEventBus _eventBus;
         private readonly ISaveVariableStateProvider _saveStateProvider;
+        private readonly DaedalusQuestSymbolBridge? _questSymbolBridge;
         private readonly IDaedalusScriptLoader _scriptLoader = new DaedalusScriptLoader();
         private readonly IDaedalusLiveStateEvaluator _liveEvaluator = new DaedalusLiveStateEvaluator();
         private readonly IDaedalusGraphBuilder _graphBuilder = new DaedalusGraphBuilder();
@@ -63,6 +65,7 @@ namespace GSE.Desktop.ViewModels
         private DaedalusParseResult? _parseResult;
         private DaedalusGraph? _fullGraph;
         private IDaedalusSearchIndex? _searchIndex;
+        private IReadOnlySet<string> _detectedQuestVariables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private IDaedalusVariableReferenceIndex? _referenceIndex;
         private CancellationTokenSource? _loadCts;
         private CancellationTokenSource? _searchCts;
@@ -470,10 +473,12 @@ namespace GSE.Desktop.ViewModels
 
         public DaedalusVisualizerViewModel(
             IGseEventBus eventBus,
-            ISaveVariableStateProvider saveStateProvider)
+            ISaveVariableStateProvider saveStateProvider,
+            DaedalusQuestSymbolBridge? questSymbolBridge = null)
         {
             _eventBus = eventBus;
             _saveStateProvider = saveStateProvider;
+            _questSymbolBridge = questSymbolBridge;
 
             LoadScriptsCommand = new AsyncRelayCommand(ExecuteLoadScriptsAsync, () => !IsBusy);
             LoadBinaryOrArchiveCommand = new AsyncRelayCommand(ExecuteLoadBinaryOrArchiveAsync, () => !IsBusy);
@@ -560,6 +565,7 @@ namespace GSE.Desktop.ViewModels
 
             _eventBus.Subscribe<InspectInDaedalusRequestEvent>(OnInspectRequested);
             _eventBus.Subscribe<BacktrackVariableRequestEvent>(OnBacktrackRequested);
+            _eventBus.Subscribe<OpenDaedalusScriptsRequestEvent>(OnOpenDaedalusScriptsRequested);
             _eventBus.Subscribe<ActiveSaveChangedEvent>(_ => OnLiveSaveChanged());
             _eventBus.Subscribe<ActiveSaveVariableChangedEvent>(_ => OnLiveSaveChanged());
             _eventBus.Subscribe<LanguageChangedEvent>(_ => RefreshLabels());
@@ -584,6 +590,22 @@ namespace GSE.Desktop.ViewModels
             OnPropertyChanged(nameof(BacktrackNoneForSymbolText));
             OnPropertyChanged(nameof(ActiveCodePreviewText));
             UpdateStatusLines();
+        }
+
+        private void OnOpenDaedalusScriptsRequested(OpenDaedalusScriptsRequestEvent evt)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher != null && !dispatcher.CheckAccess())
+            {
+                dispatcher.Invoke(() => OnOpenDaedalusScriptsRequested(evt));
+                return;
+            }
+
+            if (evt.SwitchToVisualizer)
+                _eventBus.Publish(new NavigateToWorkspaceEvent(WorkspaceTab.DaedalusVisualizer));
+
+            if (evt.PromptBinaryOrArchive && !IsBusy)
+                _ = ExecuteLoadBinaryOrArchiveAsync();
         }
 
         private async Task ExecuteLoadScriptsAsync()
@@ -645,6 +667,16 @@ namespace GSE.Desktop.ViewModels
                 _fullGraph = fullGraph;
                 _searchIndex = searchIndex;
                 _referenceIndex = refIndex;
+
+                var questVarNames = new HashSet<string>(
+                    fullGraph.Nodes
+                        .Where(n => n.Kind == DaedalusNodeKind.Quest && !string.IsNullOrWhiteSpace(n.LinkedSaveVariableName))
+                        .Select(n => n.LinkedSaveVariableName!),
+                    StringComparer.OrdinalIgnoreCase);
+                _detectedQuestVariables = questVarNames;
+                _questSymbolBridge?.Update(sourcePath, questVarNames);
+                _eventBus.Publish(new DaedalusQuestSymbolsChangedEvent(sourcePath, questVarNames.Count));
+
                 OnPropertyChanged(nameof(IsLoaded));
                 OnPropertyChanged(nameof(FullGraph));
                 OnPropertyChanged(nameof(IsLiveLegendVisible));
@@ -889,11 +921,11 @@ namespace GSE.Desktop.ViewModels
             DaedalusNodeCodePreview? preview = null;
             if (!string.IsNullOrWhiteSpace(_activeStandaloneFunction))
             {
-                preview = _codePreviewService.BuildFunctionPreview(_parseResult, _activeStandaloneFunction, _saveStateProvider);
+                preview = _codePreviewService.BuildFunctionPreview(_parseResult, _activeStandaloneFunction, _saveStateProvider, _detectedQuestVariables);
             }
             else if (_selectedNode != null)
             {
-                preview = _codePreviewService.BuildPreview(_parseResult, _selectedNode, _saveStateProvider);
+                preview = _codePreviewService.BuildPreview(_parseResult, _selectedNode, _saveStateProvider, _detectedQuestVariables);
             }
 
             if (preview == null)
@@ -1286,7 +1318,7 @@ namespace GSE.Desktop.ViewModels
             LeftInfoLine = string.Format(
                 ResourceServices.GetString("DaedalusStatsFormat"),
                 _parseResult.ParsedFileCount,
-                _parseResult.Variables.Values.Count(v => v.Name.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase)),
+                _fullGraph?.Nodes.Count(n => n.Kind == DaedalusNodeKind.Quest) ?? 0,
                 _parseResult.Dialogs.Count,
                 _parseResult.Npcs.Count);
 

@@ -700,7 +700,9 @@ public sealed class DaedalusParser : IDaedalusParser
                         logTopicCategories[topicKey] = call.Arguments[1];
                     logTopicLocations.TryAdd(topicKey, fn.Location with { Line = call.Line });
                 }
-                else if (call.FunctionName.Equals("B_LogEntry", StringComparison.OrdinalIgnoreCase) && call.Arguments.Count >= 2)
+                else if ((call.FunctionName.Equals("B_LogEntry", StringComparison.OrdinalIgnoreCase) ||
+                          call.FunctionName.Equals("Log_AddEntry", StringComparison.OrdinalIgnoreCase)) &&
+                         call.Arguments.Count >= 2)
                 {
                     string topicKey = call.Arguments[0];
                     string text = call.Arguments[1].Trim('"');
@@ -710,6 +712,12 @@ public sealed class DaedalusParser : IDaedalusParser
                         logEntriesByTopic[topicKey] = list;
                     }
                     list.Add(new DaedalusLogEntry(topicKey, text, fn.Name, fn.Location with { Line = call.Line }));
+                    logTopicLocations.TryAdd(topicKey, fn.Location with { Line = call.Line });
+                }
+                else if (call.FunctionName.Equals("Log_SetTopicStatus", StringComparison.OrdinalIgnoreCase) &&
+                         call.Arguments.Count >= 1)
+                {
+                    string topicKey = call.Arguments[0];
                     logTopicLocations.TryAdd(topicKey, fn.Location with { Line = call.Line });
                 }
             }

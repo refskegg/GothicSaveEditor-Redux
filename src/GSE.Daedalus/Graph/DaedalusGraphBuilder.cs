@@ -1,12 +1,23 @@
+using GSE.Daedalus.Analysis;
 using GSE.Daedalus.Ast;
 
 namespace GSE.Daedalus.Graph;
 
 public sealed class DaedalusGraphBuilder : IDaedalusGraphBuilder
 {
+    private readonly IDaedalusQuestVariableDetector _questDetector;
+
+    public DaedalusGraphBuilder(IDaedalusQuestVariableDetector? questDetector = null)
+    {
+        _questDetector = questDetector ?? new DaedalusQuestVariableDetector();
+    }
+
     public DaedalusGraph BuildFullGraph(DaedalusParseResult parseResult, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(parseResult);
+
+        IReadOnlyDictionary<string, DaedalusDetectedQuestVariable> detectedQuests =
+            _questDetector.Detect(parseResult, ct);
 
         var nodes = new Dictionary<string, DaedalusGraphNode>(StringComparer.OrdinalIgnoreCase);
         var edges = new List<DaedalusGraphEdge>();
@@ -22,7 +33,8 @@ public sealed class DaedalusGraphBuilder : IDaedalusGraphBuilder
 
         DaedalusGraphNode EnsureVariableOrQuestNode(string varName, DaedalusSourceLocation? loc = null)
         {
-            bool isQuest = varName.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase);
+            bool isDetectedQuest = detectedQuests.TryGetValue(varName, out DaedalusDetectedQuestVariable? questInfo);
+            bool isQuest = isDetectedQuest || varName.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase);
             string prefix = isQuest ? "quest:" : "var:";
             string id = prefix + varName;
 
@@ -32,14 +44,44 @@ public sealed class DaedalusGraphBuilder : IDaedalusGraphBuilder
             if (!isQuest && nodes.TryGetValue("quest:" + varName, out var q))
                 return q;
 
+            string subtitle;
+            if (!isQuest)
+            {
+                subtitle = "Variable";
+            }
+            else if (varName.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase))
+            {
+                subtitle = "Quest (MIS_)";
+            }
+            else if (questInfo?.Reasons.HasFlag(DaedalusQuestDetectionReason.LogTopicCoupling) == true)
+            {
+                subtitle = "Quest (Journal)";
+            }
+            else if (questInfo?.Reasons.HasFlag(DaedalusQuestDetectionReason.DialogStateCoupling) == true)
+            {
+                subtitle = "Quest (Dialog)";
+            }
+            else
+            {
+                subtitle = "Quest / Story";
+            }
+
+            var meta = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (isQuest)
+            {
+                meta["QuestDetection"] = (questInfo?.Reasons ?? DaedalusQuestDetectionReason.MisPrefix).ToString();
+                if (!string.IsNullOrWhiteSpace(questInfo?.LinkedTopicKey))
+                    meta["LinkedTopic"] = questInfo.LinkedTopicKey;
+            }
+
             var node = new DaedalusGraphNode(
                 Id: id,
                 Kind: isQuest ? DaedalusNodeKind.Quest : DaedalusNodeKind.Variable,
                 Label: varName,
-                Subtitle: isQuest ? "Quest (MIS_)" : "Variable",
+                Subtitle: subtitle,
                 LinkedSaveVariableName: varName,
                 Location: loc,
-                Metadata: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+                Metadata: meta);
             nodes[id] = node;
             return node;
         }
@@ -110,7 +152,7 @@ public sealed class DaedalusGraphBuilder : IDaedalusGraphBuilder
             return node;
         }
 
-        // 1. Seed declared NPCs, Items, LogTopics, and MIS_ variables
+        // 1. Seed declared NPCs, Items, LogTopics, and all detected Quest/Story variables
         foreach (var npc in parseResult.Npcs.Values)
             EnsureNpcNode(npc.InstanceName);
 
@@ -120,10 +162,10 @@ public sealed class DaedalusGraphBuilder : IDaedalusGraphBuilder
         foreach (var topic in parseResult.LogTopics.Values)
             EnsureLogTopicNode(topic.TopicKey);
 
-        foreach (var v in parseResult.Variables.Values)
+        foreach (var q in detectedQuests.Values)
         {
-            if (v.Name.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase))
-                EnsureVariableOrQuestNode(v.Name, v.Location);
+            parseResult.Variables.TryGetValue(q.VariableName, out var decl);
+            EnsureVariableOrQuestNode(q.VariableName, decl?.Location);
         }
 
         // 2. Build Dialog nodes and connect Condition + Information (+ Info_AddChoice)
@@ -268,10 +310,19 @@ public sealed class DaedalusGraphBuilder : IDaedalusGraphBuilder
                 string label = call.Arguments.Count >= 2 ? call.Arguments[1] : "CreateTopic";
                 addEdge(dlgId, topicNode.Id, DaedalusEdgeKind.CreatesLogTopic, label);
             }
-            else if (call.FunctionName.Equals("B_LogEntry", StringComparison.OrdinalIgnoreCase) && call.Arguments.Count >= 1)
+            else if ((call.FunctionName.Equals("B_LogEntry", StringComparison.OrdinalIgnoreCase) ||
+                      call.FunctionName.Equals("Log_AddEntry", StringComparison.OrdinalIgnoreCase)) &&
+                     call.Arguments.Count >= 1)
             {
                 var topicNode = ensureTopic(call.Arguments[0]);
                 addEdge(dlgId, topicNode.Id, DaedalusEdgeKind.AddsLogEntry, "LogEntry");
+            }
+            else if (call.FunctionName.Equals("Log_SetTopicStatus", StringComparison.OrdinalIgnoreCase) &&
+                     call.Arguments.Count >= 1)
+            {
+                var topicNode = ensureTopic(call.Arguments[0]);
+                string label = call.Arguments.Count >= 2 ? call.Arguments[1] : "SetTopicStatus";
+                addEdge(dlgId, topicNode.Id, DaedalusEdgeKind.AddsLogEntry, label);
             }
             else if ((call.FunctionName.Equals("CreateInvItems", StringComparison.OrdinalIgnoreCase) ||
                       call.FunctionName.Equals("Npc_HasItems", StringComparison.OrdinalIgnoreCase)) &&

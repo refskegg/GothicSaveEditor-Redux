@@ -1,4 +1,5 @@
 using System.Collections;
+using GSE.Core.Bridge;
 using GSE.Core.ZenGin;
 using GSE.SaveGame.Models;
 
@@ -34,12 +35,16 @@ public sealed record VariableFilterCriteria(
 
 public static class VariableFilter
 {
-    public static bool Matches(GothicVariable variable, VariableFilterCriteria criteria)
+    public static bool Matches(
+        GothicVariable variable,
+        VariableFilterCriteria criteria,
+        SaveGameQuestContext? questContext = null,
+        IDaedalusQuestSymbolProvider? questSymbolProvider = null)
     {
         switch (criteria.Category)
         {
             case VariableCategoryFilter.Quests:
-                if (!variable.VariableName.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase))
+                if (!QuestVariableClassifier.IsQuestVariable(variable, questContext, questSymbolProvider))
                     return false;
                 break;
 

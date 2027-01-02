@@ -14,6 +14,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -128,8 +129,106 @@
             </Grid>
         </Border>
 
+        <!-- Quest Detection Status Banners (visible only when Quests & Story category is active) -->
+        <StackPanel Grid.Row="2">
+            <!-- Heuristic Mode Banner -->
+            <Border Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="10,5"
+                    Margin="0,0,0,8"
+                    Visibility="{Binding ShowQuestHeuristicHintBanner, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <materialDesign:PackIcon Grid.Column="0"
+                                             Kind="InformationOutline"
+                                             Width="17" Height="17"
+                                             Foreground="{StaticResource StatusRunningBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{DynamicResource SaveEditorQuestHintHeuristic}"
+                               TextWrapping="Wrap"
+                               FontSize="12.5"
+                               Opacity="0.88"
+                               VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <Button Command="{Binding LoadDaedalusScriptsForQuestsCommand}"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Height="28"
+                                Padding="8,2"
+                                FontSize="12">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FileCodeOutline" Width="15" Height="15" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource SaveEditorQuestHintOpenDatButton}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding OpenDaedalusVisualizerCommand}"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Height="28"
+                                Padding="8,2"
+                                FontSize="12"
+                                Margin="2,0,0,0"
+                                ToolTip="{DynamicResource SaveEditorQuestHintOpenVisualizerTooltip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="GraphOutline" Width="15" Height="15" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource SaveEditorQuestHintOpenVisualizerButton}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Semantic Script Analysis Active Banner -->
+            <Border Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="10,5"
+                    Margin="0,0,0,8"
+                    Visibility="{Binding ShowQuestSemanticActiveBanner, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <materialDesign:PackIcon Grid.Column="0"
+                                             Kind="CheckCircleOutline"
+                                             Width="17" Height="17"
+                                             Foreground="{StaticResource StatusSuccessBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding QuestSemanticStatusText, Mode=OneWay}"
+                               TextWrapping="Wrap"
+                               FontSize="12.5"
+                               Opacity="0.9"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="2"
+                            Command="{Binding OpenDaedalusVisualizerCommand}"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            Height="28"
+                            Padding="8,2"
+                            FontSize="12"
+                            Margin="8,0,0,0"
+                            ToolTip="{DynamicResource SaveEditorQuestHintOpenVisualizerTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="GraphOutline" Width="15" Height="15" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource SaveEditorQuestHintOpenVisualizerButton}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+
         <!-- Variables DataGrid Card -->
-        <Border Grid.Row="2"
+        <Border Grid.Row="3"
                 Style="{StaticResource CardBorderStyle}"
                 Padding="2">
             <DataGrid x:Name="VariablesDataGrid"

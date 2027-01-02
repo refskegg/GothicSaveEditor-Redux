@@ -49,10 +49,12 @@ public sealed class DaedalusLiveStateEvaluator : IDaedalusLiveStateEvaluator
     {
         DaedalusNodeLiveStatus status = val switch
         {
-            LogSuccess => DaedalusNodeLiveStatus.Completed,
+            0 => DaedalusNodeLiveStatus.Locked,
             LogRunning => DaedalusNodeLiveStatus.Running,
+            LogSuccess => DaedalusNodeLiveStatus.Completed,
             LogFailed => DaedalusNodeLiveStatus.Failed,
             LogObsolete => DaedalusNodeLiveStatus.Locked,
+            > LogObsolete => DaedalusNodeLiveStatus.Running,
             _ => DaedalusNodeLiveStatus.Locked
         };
         return new DaedalusNodeLiveState(status, val, exists);
@@ -102,7 +104,7 @@ public sealed class DaedalusLiveStateEvaluator : IDaedalusLiveStateEvaluator
                 {
                     unmetSummary ??= $"{varNode.Label} {edge.Label}";
 
-                    if (varNode.LinkedSaveVariableName.StartsWith("MIS_", StringComparison.OrdinalIgnoreCase) &&
+                    if (varNode.Kind == DaedalusNodeKind.Quest &&
                         actualVal == LogFailed &&
                         op == "==" &&
                         expectedVal is LogRunning or LogSuccess)

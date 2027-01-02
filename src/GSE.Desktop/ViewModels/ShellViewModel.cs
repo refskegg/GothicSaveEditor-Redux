@@ -53,6 +53,7 @@ namespace GSE.Desktop.ViewModels
             : ResourceServices.GetString("AboutTitle");
 
         public ISaveVariableStateProvider SaveStateProvider { get; }
+        public DaedalusQuestSymbolBridge QuestSymbolBridge { get; }
         public SaveEditorViewModel SaveEditor { get; }
         public SaveDiffViewModel SaveDiff { get; }
         public DaedalusVisualizerViewModel DaedalusVisualizer { get; }
@@ -97,7 +98,9 @@ namespace GSE.Desktop.ViewModels
         {
             WorkspaceTab.SaveDiff => SaveDiff.LeftInfoLine,
             WorkspaceTab.DaedalusVisualizer => DaedalusVisualizer.LeftInfoLine,
-            _ => SaveEditor.LeftInfoLine
+            _ => !SaveEditor.IsBusy && DaedalusVisualizer.IsBusy
+                ? DaedalusVisualizer.LeftInfoLine
+                : SaveEditor.LeftInfoLine
         };
 
         public string RightInfoLine => ActiveTab switch
@@ -111,14 +114,16 @@ namespace GSE.Desktop.ViewModels
         {
             WorkspaceTab.SaveDiff => SaveDiff.IsBusy,
             WorkspaceTab.DaedalusVisualizer => DaedalusVisualizer.IsBusy,
-            _ => SaveEditor.IsBusy
+            _ => SaveEditor.IsBusy || DaedalusVisualizer.IsBusy
         };
 
         public double ProgressValue => ActiveTab switch
         {
             WorkspaceTab.SaveDiff => SaveDiff.ProgressValue,
             WorkspaceTab.DaedalusVisualizer => DaedalusVisualizer.ProgressValue,
-            _ => SaveEditor.ProgressValue
+            _ => SaveEditor.IsBusy
+                ? SaveEditor.ProgressValue
+                : (DaedalusVisualizer.IsBusy ? DaedalusVisualizer.ProgressValue : SaveEditor.ProgressValue)
         };
 
         public bool IsSaveModified => SaveEditor.IsSaveModified;
@@ -141,10 +146,11 @@ namespace GSE.Desktop.ViewModels
                 null,
                 null);
 
-            SaveEditor = new SaveEditorViewModel(_eventBus);
+            QuestSymbolBridge = new DaedalusQuestSymbolBridge();
+            SaveEditor = new SaveEditorViewModel(_eventBus, QuestSymbolBridge);
             SaveStateProvider = new ActiveSaveStateBridge(SaveEditor);
-            SaveDiff = new SaveDiffViewModel(_eventBus, SaveStateProvider, SaveEditor);
-            DaedalusVisualizer = new DaedalusVisualizerViewModel(_eventBus, SaveStateProvider);
+            SaveDiff = new SaveDiffViewModel(_eventBus, SaveStateProvider, SaveEditor, QuestSymbolBridge);
+            DaedalusVisualizer = new DaedalusVisualizerViewModel(_eventBus, SaveStateProvider, QuestSymbolBridge);
 
             SaveEditor.PropertyChanged += OnChildPropertyChanged;
             SaveDiff.PropertyChanged += OnChildPropertyChanged;
@@ -158,8 +164,10 @@ namespace GSE.Desktop.ViewModels
                     SaveDiff.CancelCommand.Execute(null);
                 else if (ActiveTab == WorkspaceTab.DaedalusVisualizer)
                     DaedalusVisualizer.CancelCommand.Execute(null);
-                else
+                else if (SaveEditor.IsBusy)
                     SaveEditor.CancelCommand.Execute(null);
+                else if (DaedalusVisualizer.IsBusy)
+                    DaedalusVisualizer.CancelCommand.Execute(null);
             }, () => IsBusy);
 
             _eventBus.Subscribe<NavigateToWorkspaceEvent>(evt => ActiveTab = evt.TargetTab);

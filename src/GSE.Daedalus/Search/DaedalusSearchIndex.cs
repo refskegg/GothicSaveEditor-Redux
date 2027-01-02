@@ -73,8 +73,14 @@ public sealed class DaedalusSearchIndexBuilder : IDaedalusSearchIndexBuilder
                 case DaedalusNodeKind.Quest:
                 {
                     string? linkedTopicTitle = questToTopicTitle.GetValueOrDefault(node.Id);
+                    if (string.IsNullOrWhiteSpace(linkedTopicTitle) &&
+                        node.Metadata.TryGetValue("LinkedTopic", out string? metaTopicKey))
+                    {
+                        parseResult.LogTopics.TryGetValue(metaTopicKey, out DaedalusLogTopic? topic);
+                        linkedTopicTitle = topic?.DisplayTitle ?? metaTopicKey;
+                    }
                     primaryText = node.Label;
-                    secondaryText = linkedTopicTitle ?? "Quest (MIS_)";
+                    secondaryText = linkedTopicTitle ?? node.Subtitle ?? "Quest";
                     AddField(fields, node.Label, "Quest", 10);
                     if (!string.IsNullOrWhiteSpace(linkedTopicTitle))
                         AddField(fields, linkedTopicTitle, "LogTopic", 2);

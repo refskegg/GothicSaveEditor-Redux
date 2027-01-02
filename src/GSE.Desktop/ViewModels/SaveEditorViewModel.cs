@@ -27,6 +27,8 @@ namespace GSE.Desktop.ViewModels
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly IGseEventBus _eventBus;
+        private readonly IDaedalusQuestSymbolProvider? _questSymbolProvider;
+        private SaveGameQuestContext _questContext = SaveGameQuestContext.Empty;
 
         private ListCollectionView _variablesView = new(Array.Empty<GothicVariable>());
         public ICollectionView VariablesView
@@ -50,6 +52,7 @@ namespace GSE.Desktop.ViewModels
                 {
                     _selectedCategory = value.Value;
                     OnPropertyChanged();
+                    NotifyQuestBannerChanged();
                     ApplyFiltersImmediate();
                 }
             }
@@ -143,22 +146,39 @@ namespace GSE.Desktop.ViewModels
             set => SetProperty(ref _selectedVariable, value);
         }
 
+        public bool IsQuestCategorySelected => _selectedCategory == VariableCategoryFilter.Quests;
+        public bool HasLoadedDaedalusScripts => _questSymbolProvider?.HasLoadedScripts == true;
+        public bool ShowQuestHeuristicHintBanner => IsQuestCategorySelected && !HasLoadedDaedalusScripts;
+        public bool ShowQuestSemanticActiveBanner => IsQuestCategorySelected && HasLoadedDaedalusScripts;
+        public string QuestSemanticStatusText => HasLoadedDaedalusScripts
+            ? string.Format(
+                ResourceServices.GetString("SaveEditorQuestHintActiveFormat"),
+                _questSymbolProvider!.QuestSymbolCount,
+                Path.GetFileName(_questSymbolProvider.LoadedScriptsSource ?? string.Empty))
+            : string.Empty;
+
         public event Action<GothicVariable>? ScrollToVariableRequested;
 
         public IRelayCommand<GothicVariable?> InspectInDaedalusCommand { get; private set; } = null!;
         public IRelayCommand<GothicVariable?> BacktrackInDaedalusCommand { get; private set; } = null!;
         public IRelayCommand<GothicVariable?> CopyVariableNameCommand { get; private set; } = null!;
         public IRelayCommand<GothicVariable?> RevertVariableCommand { get; private set; } = null!;
+        public IRelayCommand LoadDaedalusScriptsForQuestsCommand { get; private set; } = null!;
+        public IRelayCommand OpenDaedalusVisualizerCommand { get; private set; } = null!;
 
-        public SaveEditorViewModel(IGseEventBus eventBus)
+        public SaveEditorViewModel(
+            IGseEventBus eventBus,
+            IDaedalusQuestSymbolProvider? questSymbolProvider = null)
         {
             _eventBus = eventBus;
+            _questSymbolProvider = questSymbolProvider;
             InitializeCommands();
             RefreshFilterLabels();
             _leftInfoLine = ResourceServices.GetString("Ready");
 
             _eventBus.Subscribe<FocusSaveVariableRequestEvent>(OnFocusSaveVariableRequested);
             _eventBus.Subscribe<ApplyVariableValueRequestEvent>(OnApplyVariableValueRequested);
+            _eventBus.Subscribe<DaedalusQuestSymbolsChangedEvent>(OnDaedalusQuestSymbolsChanged);
         }
 
         private void OnFocusSaveVariableRequested(FocusSaveVariableRequestEvent evt)
@@ -178,6 +198,7 @@ namespace GSE.Desktop.ViewModels
 
             _selectedCategory = VariableCategoryFilter.All;
             OnPropertyChanged(nameof(SelectedCategoryFilter));
+            NotifyQuestBannerChanged();
             _selectedValueFilter = VariableValueFilter.All;
             OnPropertyChanged(nameof(SelectedValueFilter));
 
@@ -227,6 +248,33 @@ namespace GSE.Desktop.ViewModels
             }
         }
 
+        private void OnDaedalusQuestSymbolsChanged(DaedalusQuestSymbolsChangedEvent evt)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher != null && !dispatcher.CheckAccess())
+            {
+                dispatcher.Invoke(() => OnDaedalusQuestSymbolsChanged(evt));
+                return;
+            }
+
+            OnPropertyChanged(nameof(HasLoadedDaedalusScripts));
+            NotifyQuestBannerChanged();
+
+            if (_openedSaveGame != null && _selectedCategory == VariableCategoryFilter.Quests)
+            {
+                _variablesView.Refresh();
+                UpdateVarCount();
+            }
+        }
+
+        private void NotifyQuestBannerChanged()
+        {
+            OnPropertyChanged(nameof(IsQuestCategorySelected));
+            OnPropertyChanged(nameof(ShowQuestHeuristicHintBanner));
+            OnPropertyChanged(nameof(ShowQuestSemanticActiveBanner));
+            OnPropertyChanged(nameof(QuestSemanticStatusText));
+        }
+
         public void RefreshFilterLabels()
         {
             CategoryFilterOptions.Clear();
@@ -245,6 +293,7 @@ namespace GSE.Desktop.ViewModels
             OnPropertyChanged(nameof(SelectedValueFilter));
 
             OnPropertyChanged(nameof(ModifiedInfoLine));
+            OnPropertyChanged(nameof(QuestSemanticStatusText));
             if (_openedSaveGame == null && !IsBusy)
                 LeftInfoLine = ResourceServices.GetString("Ready");
             UpdateVarCount();
@@ -339,6 +388,7 @@ namespace GSE.Desktop.ViewModels
                 VariablesView = new ListCollectionView(Array.Empty<GothicVariable>());
                 Scripts.Clear();
                 _openedSaveGame = null;
+                _questContext = SaveGameQuestContext.Empty;
                 LeftInfoLine = ResourceServices.GetString("Ready");
                 RightInfoLine = string.Empty;
                 _searchLine = string.Empty;
@@ -420,10 +470,16 @@ namespace GSE.Desktop.ViewModels
             try
             {
                 var encoding = EncodingHelper.GetEncoding(Options.CodePage);
-                var saveGame = await Task.Run(() => BinSafeReader.ReadSaveGame(saveGamePath, encoding, progress, ct), ct);
+                var (saveGame, questContext) = await Task.Run(() =>
+                {
+                    var sg = BinSafeReader.ReadSaveGame(saveGamePath, encoding, progress, ct);
+                    var qCtx = SaveGameQuestContext.BuildFromVariables(sg.VariablesList);
+                    return (sg, qCtx);
+                }, ct);
 
                 UnsubscribeVariables(_openedSaveGame?.VariablesList);
                 _openedSaveGame = saveGame;
+                _questContext = questContext;
                 SubscribeVariables(saveGame.VariablesList);
 
                 _searchLine = string.Empty;
@@ -433,7 +489,7 @@ namespace GSE.Desktop.ViewModels
                 var view = new ListCollectionView(saveGame.VariablesList)
                 {
                     CustomSort = _activeComparer,
-                    Filter = obj => obj is GothicVariable v && VariableFilter.Matches(v, _activeCriteria)
+                    Filter = obj => obj is GothicVariable v && VariableFilter.Matches(v, _activeCriteria, _questContext, _questSymbolProvider)
                 };
                 VariablesView = view;
 

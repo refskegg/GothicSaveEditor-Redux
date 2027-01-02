@@ -9,7 +9,8 @@ public interface IDaedalusCodePreviewService
     DaedalusNodeCodePreview BuildPreview(
         DaedalusParseResult parseResult,
         DaedalusGraphNode node,
-        ISaveVariableStateProvider? saveState = null);
+        ISaveVariableStateProvider? saveState = null,
+        IReadOnlySet<string>? knownQuestVariables = null);
 
     /// <summary>
     /// Erzeugt eine Code-Vorschau für eine beliebige eigenständige Funktion (z. B. beim
@@ -18,5 +19,6 @@ public interface IDaedalusCodePreviewService
     DaedalusNodeCodePreview BuildFunctionPreview(
         DaedalusParseResult parseResult,
         string functionName,
-        ISaveVariableStateProvider? saveState = null);
+        ISaveVariableStateProvider? saveState = null,
+        IReadOnlySet<string>? knownQuestVariables = null);
 }

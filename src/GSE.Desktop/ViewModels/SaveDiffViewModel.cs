@@ -63,7 +63,7 @@ namespace GSE.Desktop.ViewModels
         private readonly IGseEventBus _eventBus;
         private readonly ISaveVariableStateProvider _saveStateProvider;
         private readonly SaveEditorViewModel _saveEditor;
-        private readonly ISaveDiffEngine _diffEngine = new SaveDiffEngine();
+        private readonly ISaveDiffEngine _diffEngine;
         private readonly ISaveRevertService _revertService = new SaveRevertService();
 
         private CancellationTokenSource? _compareCts;
@@ -250,11 +250,13 @@ namespace GSE.Desktop.ViewModels
         public SaveDiffViewModel(
             IGseEventBus eventBus,
             ISaveVariableStateProvider saveStateProvider,
-            SaveEditorViewModel saveEditor)
+            SaveEditorViewModel saveEditor,
+            IDaedalusQuestSymbolProvider? questSymbolProvider = null)
         {
             _eventBus = eventBus;
             _saveStateProvider = saveStateProvider;
             _saveEditor = saveEditor;
+            _diffEngine = new SaveDiffEngine(questSymbolProvider);
 
             BrowseACommand = new RelayCommand(() => { var p = FileService.ImportSave(); if (!string.IsNullOrWhiteSpace(p)) PathA = p; });
             BrowseBCommand = new RelayCommand(() => { var p = FileService.ImportSave(); if (!string.IsNullOrWhiteSpace(p)) PathB = p; });

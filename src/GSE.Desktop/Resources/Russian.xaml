@@ -53,7 +53,7 @@
     <system:String x:Key="Cancel">Отмена</system:String>
 
     <system:String x:Key="FilterCategoryAll">Все категории</system:String>
-    <system:String x:Key="FilterCategoryQuests">Квесты (MIS_)</system:String>
+    <system:String x:Key="FilterCategoryQuests">Квесты и сюжет</system:String>
     <system:String x:Key="FilterCategoryDialogs">Диалоги (DIA_)</system:String>
     <system:String x:Key="FilterCategoryDefeated">Побеждённые враги (_ISDEAD)</system:String>
     <system:String x:Key="FilterCategoryModified">Только изменённые</system:String>
@@ -94,7 +94,7 @@
     <system:String x:Key="DiffCompare">Сравнить</system:String>
     <system:String x:Key="DiffExport">Экспорт Diff</system:String>
     <system:String x:Key="DiffFilterCategoryAll">Все категории</system:String>
-    <system:String x:Key="DiffFilterCategoryQuest">Квесты (MIS_)</system:String>
+    <system:String x:Key="DiffFilterCategoryQuest">Квесты и сюжет</system:String>
     <system:String x:Key="DiffFilterCategoryDialog">Диалоги (DIA_)</system:String>
     <system:String x:Key="DiffFilterCategoryDefeated">Побеждённые (_ISDEAD)</system:String>
     <system:String x:Key="DiffFilterCategoryAiVar">AI-переменные / Массивы</system:String>
@@ -141,7 +141,7 @@
     <system:String x:Key="DaedalusZoomIn">Приблизить</system:String>
     <system:String x:Key="DaedalusDepthLabel">Глубина:</system:String>
     <system:String x:Key="DaedalusExplorerSearchHint">Поиск символов...</system:String>
-    <system:String x:Key="DaedalusCatQuests">Квесты (MIS_)</system:String>
+    <system:String x:Key="DaedalusCatQuests">Квесты и сюжет</system:String>
     <system:String x:Key="DaedalusCatNpcs">NPC</system:String>
     <system:String x:Key="DaedalusCatDialogs">Диалоги (C_INFO)</system:String>
     <system:String x:Key="DaedalusCatLogTopics">Темы дневника</system:String>
@@ -235,7 +235,7 @@
     <system:String x:Key="VariablesExportedSucessfully">Переменные были успешно экспортированы!</system:String>
 
     <!-- FP1.2: Функции удобства визуализатора Daedalus -->
-    <system:String x:Key="DaedalusGlobalSearchHint">Мгновенный поиск: квест (MIS_), NPC, диалог (DIA_), дневник... (Ctrl+F)</system:String>
+    <system:String x:Key="DaedalusGlobalSearchHint">Мгновенный поиск: квест/сюжет, NPC, диалог (DIA_), дневник... (Ctrl+F)</system:String>
     <system:String x:Key="DaedalusGlobalSearchNoMatches">Совпадений не найдено.</system:String>
     <system:String x:Key="DaedalusGlobalSearchPrev">Предыдущее совпадение</system:String>
     <system:String x:Key="DaedalusGlobalSearchNext">Следующее совпадение</system:String>
@@ -283,4 +283,11 @@
     <system:String x:Key="DaedalusExportSuccessFormat">Успешно экспортировано {0} файлов .d в «{1}» ({2:F0} мс).</system:String>
     <system:String x:Key="DaedalusExportOpenFolderPrompt">Экспорт завершён! Открыть целевую папку в Проводнике?</system:String>
     <system:String x:Key="DaedalusExportError">Ошибка при экспорте скриптов .d:</system:String>
+
+    <!-- BF1: Двухэтапное обнаружение квестов -->
+    <system:String x:Key="SaveEditorQuestHintHeuristic">Режим эвристики: загрузите GOTHIC.DAT или .MOD, чтобы автоматически находить квестовые переменные модов без префикса MIS_ по скриптам.</system:String>
+    <system:String x:Key="SaveEditorQuestHintActiveFormat">Анализ скриптов активен: обнаружено {0} квестовых и сюжетных переменных из «{1}».</system:String>
+    <system:String x:Key="SaveEditorQuestHintOpenDatButton">Загрузить GOTHIC.DAT / .MOD</system:String>
+    <system:String x:Key="SaveEditorQuestHintOpenVisualizerButton">Визуализатор</system:String>
+    <system:String x:Key="SaveEditorQuestHintOpenVisualizerTooltip">Перейти в визуализатор Daedalus</system:String>
 </ResourceDictionary>

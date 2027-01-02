@@ -226,4 +226,36 @@ public class DaedalusCodePreviewServiceTests
         Assert.Contains("else", condCode);
         Assert.Contains("    {", condCode);
     }
+
+    [Fact]
+    public void BuildPreview_WithKnownSemanticQuestVariables_MarksNonMisAsQuestWithoutMisleadingLogLabel()
+    {
+        var files = new Dictionary<string, string>
+        {
+            ["canthar.d"] = """
+                var int CANTHAR_WANTS;
+                func void B_Canthar() { CANTHAR_WANTS = 2; };
+                """
+        };
+
+        var parseResult = new DaedalusParser().ParseSourceTexts(files);
+        var node = new DaedalusGraphNode(
+            "var:CANTHAR_WANTS",
+            DaedalusNodeKind.Variable,
+            "CANTHAR_WANTS",
+            "Variable",
+            "CANTHAR_WANTS",
+            null,
+            new Dictionary<string, string>());
+
+        var service = new DaedalusCodePreviewService();
+        var knownQuests = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "CANTHAR_WANTS" };
+        var save = new FakeSaveStateProvider(true, new() { ["CANTHAR_WANTS"] = 2 });
+
+        DaedalusNodeCodePreview preview = service.BuildPreview(parseResult, node, save, knownQuests);
+        var cantharVar = Assert.Single(preview.AllReferencedVariables, v => v.VariableName == "CANTHAR_WANTS");
+        Assert.True(cantharVar.IsQuestVariable);
+        Assert.Equal(2, cantharVar.CurrentValue);
+        Assert.Null(cantharVar.SemanticLabel);
+    }
 }

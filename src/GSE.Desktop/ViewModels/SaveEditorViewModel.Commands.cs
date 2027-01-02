@@ -51,6 +51,18 @@ namespace GSE.Desktop.ViewModels
             {
                 v?.Revert();
             });
+
+            LoadDaedalusScriptsForQuestsCommand = new RelayCommand(() =>
+            {
+                _eventBus.Publish(new GSE.Core.Bridge.OpenDaedalusScriptsRequestEvent(
+                    PromptBinaryOrArchive: true,
+                    SwitchToVisualizer: false));
+            });
+
+            OpenDaedalusVisualizerCommand = new RelayCommand(() =>
+            {
+                _eventBus.Publish(new GSE.Core.Bridge.NavigateToWorkspaceEvent(GSE.Core.Bridge.WorkspaceTab.DaedalusVisualizer));
+            });
         }
 
         private void NotifyCommandsCanExecuteChanged()

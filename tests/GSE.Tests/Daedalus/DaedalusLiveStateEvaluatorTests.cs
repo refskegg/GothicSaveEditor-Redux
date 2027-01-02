@@ -100,4 +100,33 @@ public class DaedalusLiveStateEvaluatorTests
         var completed = eval.Evaluate(graph, dlgNext, save);
         Assert.Equal(DaedalusNodeLiveStatus.Completed, completed.Status);
     }
+
+    [Fact]
+    public void Evaluate_NonMisQuest_SupportsStoryValuesOverFourAndFailedPrereqPropagation()
+    {
+        var nonMisQuest = new DaedalusGraphNode(
+            "quest:CANTHAR_WANTS", DaedalusNodeKind.Quest, "CANTHAR_WANTS", "Quest (Dialog)", "CANTHAR_WANTS", null, new Dictionary<string, string>());
+        var kapitel = new DaedalusGraphNode(
+            "quest:KAPITEL", DaedalusNodeKind.Quest, "KAPITEL", "Quest / Story", "KAPITEL", null, new Dictionary<string, string>());
+        var dlgFollowUp = new DaedalusGraphNode(
+            "dialog:DIA_CANTHAR_FOLLOWUP", DaedalusNodeKind.Dialog, "Followup", null, "DIA_CANTHAR_FOLLOWUP", null, new Dictionary<string, string>());
+
+        var graph = MakeGraph(
+            [nonMisQuest, kapitel, dlgFollowUp],
+            [new DaedalusGraphEdge(nonMisQuest.Id, dlgFollowUp.Id, DaedalusEdgeKind.RequiresVariable, "== 1")]);
+
+        var eval = new DaedalusLiveStateEvaluator();
+        var save = new FakeSaveStateProvider();
+
+        // Story counter > 4 (e.g. KAPITEL = 5) -> Running (active) instead of Locked!
+        save.Set("KAPITEL", 5);
+        var kapitelState = eval.Evaluate(graph, kapitel, save);
+        Assert.Equal(DaedalusNodeLiveStatus.Running, kapitelState.Status);
+        Assert.Equal(5, kapitelState.RawValue);
+
+        // Non-MIS Quest failed (val == 3) propagates Failed prerequisite to dialog
+        save.Set("CANTHAR_WANTS", 3);
+        var dlgState = eval.Evaluate(graph, dlgFollowUp, save);
+        Assert.Equal(DaedalusNodeLiveStatus.Failed, dlgState.Status);
+    }
 }

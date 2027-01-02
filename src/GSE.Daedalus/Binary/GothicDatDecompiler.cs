@@ -446,6 +446,11 @@ public sealed class GothicDatDecompiler : IDaedalusBinaryDecompiler
                         DaedalusOpcode.ShiftRight => ">>",
                         _ => "+"
                     };
+                    if (reads is not null && insn.Opcode is DaedalusOpcode.LogAnd or DaedalusOpcode.LogOr)
+                    {
+                        RecordBooleanConditionRead(lhs, symbols, reads, baseLine);
+                        RecordBooleanConditionRead(rhs, symbols, reads, baseLine);
+                    }
                     List<int>? refSymbols = CollectSymbolIndices(lhs, rhs);
                     stack.Push(new StackValue(StackValueKind.Expr, $"({lhs.Text} {op} {rhs.Text})", null, null, null, refSymbols));
                     break;
@@ -600,6 +605,7 @@ public sealed class GothicDatDecompiler : IDaedalusBinaryDecompiler
             result[0] = ResolveSymbolNameByIndex(symbols, args[0], DaedalusSymbolType.Instance) ?? result[0];
         }
         else if ((fnName.Equals("Log_CreateTopic", StringComparison.OrdinalIgnoreCase) ||
+                  fnName.Equals("Log_SetTopicStatus", StringComparison.OrdinalIgnoreCase) ||
                   fnName.Equals("B_LogEntry", StringComparison.OrdinalIgnoreCase) ||
                   fnName.Equals("Log_AddEntry", StringComparison.OrdinalIgnoreCase)) && args.Length >= 1)
         {
@@ -618,6 +624,26 @@ public sealed class GothicDatDecompiler : IDaedalusBinaryDecompiler
         }
 
         return result;
+    }
+
+    private static void RecordBooleanConditionRead(
+        StackValue val,
+        IReadOnlyList<DaedalusBinarySymbol> symbols,
+        List<DaedalusVariableRead> reads,
+        int line)
+    {
+        if (val.Kind == StackValueKind.VarRef && val.SymbolIndex is int idx)
+        {
+            DaedalusBinarySymbol? sym = GetSymbol(symbols, idx);
+            if (IsGlobalVariable(sym))
+                reads.Add(new DaedalusVariableRead(sym!.Name, "!=", "0", line));
+        }
+        else if (val.Kind == StackValueKind.Expr && val.Text.StartsWith('!') && val.SymbolIndex is int negIdx)
+        {
+            DaedalusBinarySymbol? sym = GetSymbol(symbols, negIdx);
+            if (IsGlobalVariable(sym))
+                reads.Add(new DaedalusVariableRead(sym!.Name, "==", "0", line));
+        }
     }
 
     private static string? ResolveSymbolNameByIndex(

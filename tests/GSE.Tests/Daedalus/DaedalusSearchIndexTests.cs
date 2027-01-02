@@ -77,7 +77,7 @@ public class DaedalusSearchIndexTests
         Assert.Contains(itemHits, h => h.Kind == DaedalusNodeKind.Item);
 
         var varHits = index.Search("KAPITEL");
-        Assert.Contains(varHits, h => h.Kind == DaedalusNodeKind.Variable && h.PrimaryText == "KAPITEL");
+        Assert.Contains(varHits, h => h.Kind == DaedalusNodeKind.Quest && h.PrimaryText == "KAPITEL");
     }
 
     [Fact]
@@ -118,5 +118,35 @@ public class DaedalusSearchIndexTests
         Assert.True(ranked.Count >= 2);
         Assert.Equal(DaedalusNodeKind.Npc, ranked[0].Kind);
         Assert.Equal("Xardas", ranked[0].PrimaryText);
+    }
+
+    [Fact]
+    public void Search_NonMisQuest_MatchesVariableNameAndLinkedJournalTitle()
+    {
+        var files = new Dictionary<string, string>
+        {
+            ["story.d"] = """
+                const string TOPIC_DRAGONS = "Hunt for the Dragons";
+                const int LOG_RUNNING = 1;
+                var int XYZ_DRAGON_STORY;
+
+                func void B_StartDragonHunt()
+                {
+                    XYZ_DRAGON_STORY = LOG_RUNNING;
+                    Log_CreateTopic(TOPIC_DRAGONS, LOG_MISSION);
+                    B_LogEntry(TOPIC_DRAGONS, "The dragons have returned.");
+                };
+                """
+        };
+
+        var parseResult = new DaedalusParser().ParseSourceTexts(files);
+        var graph = new DaedalusGraphBuilder().BuildFullGraph(parseResult);
+        IDaedalusSearchIndex index = new DaedalusSearchIndexBuilder().Build(parseResult, graph);
+
+        var byVarName = index.Search("XYZ_DRAGON_STORY");
+        Assert.Contains(byVarName, r => r.NodeId == "quest:XYZ_DRAGON_STORY" && r.Kind == DaedalusNodeKind.Quest);
+
+        var byTopicTitle = index.Search("Hunt for the Dragons");
+        Assert.Contains(byTopicTitle, r => r.NodeId == "quest:XYZ_DRAGON_STORY" && r.SecondaryText == "Hunt for the Dragons");
     }
 }
